@@ -1,50 +1,49 @@
-# Setup
+# Follnexa Setup
 
-## Requirements
+## Prerequisites
+- Node.js >= 22.5.0
+- npm >= 10
+- Git
 
-- Node.js >= 22.5
-- npm workspaces (single root install)
-- SQLite (via `node:sqlite`, no extra driver needed)
+Optional for Android local builds:
+- JDK 17
+- Android SDK / Android Studio
+- Gradle wrapper (included)
 
-## Install and run
+## Web + Core
 
 ```bash
-git clone <repo> follnexa
-cd follnexa
+git clone https://github.com/Parsa-apps/Follnexa.git
+cd Follnexa
 npm ci
 cp .env.example .env
 npm run dev
 ```
 
-The app listens on the port defined by the Next.js runtime (default 3000).
-
-## Database
-
-Migrations live in `apps/web/db/migrations` and are applied automatically on first boot via `node:sqlite`.
-
-```bash
-npm run db:check --workspace @follnexa/web   # verify migration state
-npm run db:seed --workspace @follnexa/web    # seed demo data
-```
+Default web URL: `http://localhost:3000`
 
 ## Environment variables
 
-See `.env.example`. Summary:
+See `.env.example`. Key variables:
 
-| Variable | Purpose |
-| --- | --- |
-| `FOLLNEXA_DB_PATH` | SQLite database file |
-| `FOLLNEXA_MIGRATIONS_DIR` | Migrations directory |
-| `FOLLNEXA_SKIP_SEED` | Skip seed on boot |
-| `FOLLNEXA_APP_URL` | Public app URL (emails, links) |
-| `FOLLNEXA_DEV_EMAILS` | Store dev outbox instead of sending |
-| `FOLLNEXA_EMAIL_WEBHOOK_URL` / `..._SECRET` | Optional transactional email webhook |
-| `FOLLNEXA_UPLOAD_DIR` | Avatar / file uploads directory |
+- `FOLLNEXA_APP_URL` - public base URL
+- `FOLLNEXA_DB_PATH` - SQLite database path
+- `FOLLNEXA_MIGRATIONS_DIR` - SQL migrations directory
+- `FOLLNEXA_UPLOAD_DIR` - local upload directory
+- `FOLLNEXA_DEV_EMAILS` - development email behavior
+- `FOLLNEXA_EMAIL_WEBHOOK_URL` / `FOLLNEXA_EMAIL_WEBHOOK_SECRET` - optional email webhook
 
-## Tests
+Never commit real `.env` files or secrets.
+
+## Database
+
+SQLite migrations are applied automatically on server startup.
+
+Manual commands:
 
 ```bash
-npm test
+npm run db:check --workspace @follnexa/web
+npm run db:seed --workspace @follnexa/web
 ```
 
 ## Quality gates
@@ -52,9 +51,33 @@ npm test
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
-## Android client
+## Android
 
-The Android shell reads the API base URL from the `apiBaseUrl` Gradle property (defaults to `http://10.0.2.2:3000`, the Android emulator alias for `localhost`).
+Source: `apps/android`
+
+GitHub Actions builds debug APK automatically via `.github/workflows/android.yml`.
+
+Local build (when Android SDK is available):
+
+```bash
+cd apps/android
+./gradlew :app:assembleDebug
+```
+
+Override API endpoint:
+
+```bash
+./gradlew :app:assembleDebug -PapiBaseUrl=https://api.example.com
+```
+
+## Supabase/PostgreSQL
+
+SQL artifacts:
+- `supabase/migrations/001_follnexa_core.sql`
+- `supabase/migrations/002_rls_storage_and_policies.sql`
+
+These are provided for Supabase deployment. The current working runtime uses SQLite with custom server services.

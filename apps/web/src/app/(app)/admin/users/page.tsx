@@ -9,7 +9,7 @@ import { bi, roleName, statusName } from "@/lib/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import { PageHeader } from "@/components/page-header";
 import { Avatar, Badge, Button, Card, EmptyState, StatusBadge, buttonStyles } from "@/components/ui";
-import { suspendUser, restoreUser } from "../actions";
+import { suspendUser, restoreUser, updateUserRole } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Administration" };
@@ -102,7 +102,23 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-4 font-semibold">{roleName(l, row.role)}</td>
+                    <td className="px-5 py-4">
+                      <form action={updateUserRole} className="flex items-center gap-2">
+                        <input type="hidden" name="userId" value={row.id} />
+                        <label className="sr-only" htmlFor={`role-${row.id}`}>{bi(l, "Role", "نقش")}</label>
+                        <select
+                          id={`role-${row.id}`}
+                          name="role"
+                          defaultValue={row.role}
+                          className="rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-xs font-semibold text-ink-800 dark:border-white/10 dark:bg-ink-900 dark:text-ink-100"
+                        >
+                          <option value="member">{roleName(l, "member")}</option>
+                          <option value="creator">{roleName(l, "creator")}</option>
+                          <option value="admin">{roleName(l, "admin")}</option>
+                        </select>
+                        <Button variant="secondary" size="sm" type="submit">{bi(l, "Save", "ذخیره")}</Button>
+                      </form>
+                    </td>
                     <td className="px-5 py-4">
                       <StatusBadge status={row.status} label={statusName(l, row.status)} />
                     </td>

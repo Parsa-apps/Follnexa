@@ -1,37 +1,64 @@
-# Deployment
+# Follnexa Deployment
 
-## Web
+## Web deployment
 
-The web app is a Next.js standalone build (`output: "standalone"`).
+The web app is a Next.js application in `apps/web`.
 
-```bash
-npm run build
-```
+### Self-hosted / Node runtime
+1. Install dependencies: `npm ci`
+2. Configure environment variables from `.env.example`
+3. Build: `npm run build`
+4. Start: `npm run start`
 
-The standalone server can be run with Node.js:
+Ensure persistent storage for:
+- SQLite DB (`FOLLNEXA_DB_PATH`)
+- uploads (`FOLLNEXA_UPLOAD_DIR`)
 
-```bash
-npx next start -p 3000
-```
+### CI
+GitHub Actions workflow: `.github/workflows/ci.yml`
+- installs dependencies
+- runs static audit
+- runs typecheck
+- runs tests
+- builds web
+- uploads `.next` artifact
 
-Recommended runtime: any Node.js 22+ host with a writable directory for the SQLite file and uploads.
+## Android deployment
 
-## Database
+GitHub Actions workflow: `.github/workflows/android.yml`
 
-- Use `FOLLNEXA_DB_PATH` on persistent storage.
-- Run migrations before traffic: `apps/web/db/migrations/001_init.sql` is applied on boot.
+### Debug APK
+Runs on push/PR/manual dispatch. Uploads `follnexa-debug-apk` artifact.
 
-## Android
+### Release APK
+Runs on non-PR events after debug build. Requires secrets:
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
-- Debug APK workflow: `.github/workflows/android-debug-apk.yml`.
-- Release APK requires signing configuration; not configured yet — debug artifact only.
+If secrets are missing, release build is skipped with an explicit step summary. No fake signing credentials are generated.
 
-## CI
+## Supabase / production database
 
-- `.github/workflows/web-ci.yml`: lint, typecheck, test, build on push/PR to main.
-- `.github/workflows/android-debug-apk.yml`: debug APK on demand / path changes.
+Current runtime: SQLite + Next.js server services.
+Production target artifacts: `supabase/migrations/*.sql`.
 
-## External blockers
+To deploy on Supabase:
+1. Provision Supabase project.
+2. Apply SQL migrations in order.
+3. Configure Auth, Storage buckets, and secrets.
+4. Deploy web app with environment variables.
+5. Replace/adapter data layer if moving from SQLite runtime to Supabase/Postgres runtime.
 
-- Managed database (Postgres/Supabase) and SMS/email provider are not integrated yet.
-- Release signing keys are not configured.
+## Backups & recovery
+
+- Back up SQLite DB file and uploads directory regularly.
+- For Postgres/Supabase, use managed backups and PITR where available.
+- Store migration files in version control; never edit applied migrations destructively.
+
+## Observability
+
+- Server logs through Next.js/runtime logs.
+- Audit logs and security events stored in DB tables.
+- CI failures visible in GitHub Actions run logs.

@@ -1,34 +1,55 @@
-# Security
+# Follnexa Security Notes
 
-## Authentication
+## Implemented controls
 
-- Email + password auth with bcrypt password hashing and expiring email tokens (verify / reset).
-- Session tokens are random, server-side sessions with revocation and expiry.
-- Admin routes require an admin role; page-level admin guard returns 404 for non-admins.
+### Authentication & sessions
+- Passwords hashed with bcrypt (`bcryptjs`).
+- Session tokens are random, stored hashed server-side.
+- Password reset and email verification tokens are time-limited and single-use.
+- Android uses bearer token stored in EncryptedSharedPreferences.
 
-## API protections
+### Authorization
+- Server-side role checks for admin endpoints/actions.
+- Admin UI hiding is not treated as security.
+- Session/user status checks block suspended/deleted accounts.
 
-- All mutating API routes run same-origin checks (`assertSameOrigin`) with `Sec-Fetch-Site` and `Origin` validation.
-- Rate limiting on auth and sensitive endpoints (see `apps/web/test/rate-limit.test.ts`).
-- Zod validation on every request body.
+### Input validation
+- Zod validation in web API routes/services.
+- Parameterized SQL queries via `node:sqlite` prepared statements.
+- File upload constraints in avatar/profile upload routes.
 
-## Economy integrity
+### Points/referrals integrity
+- Point balances updated server-side only.
+- Ledger transactions recorded with idempotency keys where applicable.
+- Referral rewards require validation rules; self-referral/abuse checks included in service logic.
 
-- Points ledger is append-only; balances are derived from transactions.
-- Users cannot modify their own balance; admin adjustments write ledger entries with reason.
-- Orders hold escrow; funds release only when delivery is accepted; disputes can be refunded or released.
+### Abuse/rate limiting
+- Rate limiting applied to sensitive endpoints.
+- Same-origin checks for mutating browser requests.
 
-## Platform rules
+### Secrets & config
+- `.env.example` files only; `.env` ignored.
+- No service-role keys or private credentials committed.
+- Android release signing uses GitHub secrets; workflow skips if absent.
 
-- No fake followers, fake likes, automated follow/unfollow, bot engagement or forced exchanges.
-- No Instagram password collection or restriction circumvention.
-- Only legitimate services are offered.
+## Security checklist
 
-## Operational security events
+| Area | Status | Notes |
+|---|---|---|
+| Password hashing | Implemented | bcrypt |
+| Session handling | Implemented | hashed tokens, revocation |
+| Admin server-side authZ | Implemented | API/service checks |
+| SQL injection | Mitigated | prepared statements |
+| XSS | Partially mitigated | React escaping; continue CSP/hardening for production |
+| CSRF | Mitigated for cookie flows | same-origin checks; bearer tokens for Android |
+| File upload restrictions | Implemented | avatar upload validation |
+| Rate limiting | Implemented | in-memory/DB-backed depending route; review for multi-instance prod |
+| RLS policies (Supabase) | Provided | SQL migration artifacts; requires Supabase deployment |
+| Secret exposure | Checked by static audit | no secrets committed |
 
-Administrative actions and security-relevant signals are written to the audit log and security events store.
+## External requirements
 
-## Known limitations
-
-- Local-only SQLite storage; no managed database yet.
-- Email delivery uses an optional generic webhook; production provider integration pending.
+- Production SMTP/email provider credentials.
+- Supabase project/keys for Supabase Auth/Storage/Postgres deployment.
+- Android signing keystore/secrets for release APK.
+- Domain/TLS/hosting configuration for public deployment.
