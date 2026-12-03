@@ -1,0 +1,36 @@
+package com.follnexa.app.ui.common
+
+import com.follnexa.app.R
+
+/**
+ * Maps a server error code (Follnexa envelope `error.code`) onto the closest
+ * localized string resource. Unknown codes fall back to the generic error state.
+ */
+fun errorRes(code: String?): Int = when (code) {
+    "invalid_credentials" -> R.string.error_invalid_credentials
+    "network_error" -> R.string.error_network
+    "auth_required" -> R.string.error_unauthorized
+    "forbidden" -> R.string.error_forbidden
+    "not_found" -> R.string.error_not_found
+    "rate_limited" -> R.string.error_rate_limited
+    "insufficient_points" -> R.string.error_insufficient_points
+    "suspended" -> R.string.error_suspended
+    "session_expired" -> R.string.error_session_expired
+    "email_taken" -> R.string.error_email_taken
+    "handle_taken" -> R.string.error_handle_taken
+    "invalid_transition" -> R.string.error_invalid_transition
+    "campaign_not_open" -> R.string.error_campaign_not_open
+    "already_applied" -> R.string.error_already_applied
+    "own_service" -> R.string.error_own_service
+    "email_required" -> R.string.error_email_required
+    "email_invalid" -> R.string.error_email_invalid
+    "password_required" -> R.string.error_password_required
+    "password_short" -> R.string.error_password_short
+    "password_mismatch" -> R.string.error_password_mismatch
+    "name_required" -> R.string.error_name_required
+    "terms_required" -> R.string.error_terms_required
+    "shift_required" -> R.string.error_shift_required
+    "handle_invalid" -> R.string.error_handle_invalid
+    "generic" -> R.string.error_generic
+    else -> R.string.error_generic
+}

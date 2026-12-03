@@ -1,0 +1,56 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+build/
+dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# local demo database & runtime data
+.data/
+apps/web/data/
+*.db
+*.db-shm
+*.db-wal
+*.local.json
+coverage/
+.vitest/
+
+# env files (never commit real secrets)
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# android
+apps/android/.gradle/
+apps/android/build/
+apps/android/app/build/
+apps/android/local.properties
+apps/android/.idea/
+apps/android/*.iml
+apps/android/app/release/
+apps/android/app/debug/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# logs / os
+*.log
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+!.vscode/extensions.json
+.idea/
+
+# supabase local
+supabase/.temp/
+supabase/.branches/

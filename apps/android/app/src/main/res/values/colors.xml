@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_background">#0A0E15</color>
+    <color name="splash_background">#070B12</color>
+    <color name="brand_emerald">#10B98A</color>
+    <color name="brand_teal">#33D6A4</color>
+    <color name="brand_gold">#E6BD63</color>
+    <color name="ic_launcher_background">#0A0E15</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>

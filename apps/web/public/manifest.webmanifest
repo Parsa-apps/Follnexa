@@ -1,0 +1,26 @@
+{
+  "name": "Follnexa — فالنکسا",
+  "short_name": "Follnexa",
+  "description": "Legitimate creator growth and digital services marketplace.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#0c1725",
+  "dir": "auto",
+  "lang": "fa",
+  "categories": ["business", "productivity", "social"],
+  "icons": [
+    {
+      "src": "/brand/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

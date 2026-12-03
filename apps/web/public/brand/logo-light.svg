@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="960" height="240" role="img" aria-label="Follnexa — Grow Together. Create More.">
+  <rect x="8" y="12" width="56" height="56" rx="17" fill="#0C1725"/>
+  <path d="M24 53V31.5a3.5 3.5 0 0 1 3.5-3.5H48" fill="none" stroke="#34CDA6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M24 40.5h14" fill="none" stroke="#E9D5A5" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="48" cy="51" r="6.5" fill="#DDBA74"/>
+  <text x="80" y="43" font-family="Manrope, Vazirmatn, sans-serif" font-size="25" font-weight="800" letter-spacing="7" fill="#0C1725">FOLLNEXA</text>
+  <text x="81" y="62" font-family="Manrope, Vazirmatn, sans-serif" font-size="10" font-weight="600" letter-spacing="1.6" fill="#53677E">GROW TOGETHER. CREATE MORE.</text>
+</svg>

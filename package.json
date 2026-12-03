@@ -1,0 +1,25 @@
+{
+  "name": "follnexa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Follnexa — legitimate creator growth and digital services marketplace",
+  "workspaces": [
+    "apps/web",
+    "packages/core"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @follnexa/web",
+    "build": "npm run build --workspace @follnexa/web",
+    "start": "npm run start --workspace @follnexa/web",
+    "test": "npm run test --workspace @follnexa/core && npm run test --workspace @follnexa/web",
+    "test:core": "npm run test --workspace @follnexa/core",
+    "test:web": "npm run test --workspace @follnexa/web",
+    "typecheck": "npm run typecheck --workspace @follnexa/core && npm run typecheck --workspace @follnexa/web",
+    "lint": "npm run lint --workspace @follnexa/web",
+    "db:seed": "npm run db:seed --workspace @follnexa/web",
+    "db:check": "npm run db:check --workspace @follnexa/web"
+  }
+}
