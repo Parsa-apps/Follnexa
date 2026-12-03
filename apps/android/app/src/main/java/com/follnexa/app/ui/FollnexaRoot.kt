@@ -87,9 +87,24 @@ fun FollnexaRoot(container: AppContainer) {
             composable(Dest.Marketplace.route) { MarketplaceScreen(container = container, onOpenService = { nav.navigate("service/$it") }) }
             composable(Dest.Campaigns.route) { CampaignsScreen(container = container) }
             composable(Dest.Notifications.route) { NotificationsScreen(container = container) }
-            composable(Dest.Profile.route) { ProfileScreen(container = container, vm = vm) }
+            composable(Dest.Profile.route) {
+                ProfileScreen(
+                    container = container,
+                    vm = vm,
+                    onOpenPoints = { nav.navigate("points") },
+                    onOpenReferrals = { nav.navigate("referrals") },
+                    onOpenStudio = { nav.navigate("studio") },
+                    onOpenCreators = { nav.navigate("creators") },
+                    onOpenSettings = { nav.navigate("settings") },
+                )
+            }
             composable("service/{id}") { back -> ServiceDetailScreen(container = container, serviceId = back.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
             composable("orders") { OrdersScreen(container = container, onBack = { nav.popBackStack() }) }
+            composable("points") { PointsScreen(container = container, onBack = { nav.popBackStack() }) }
+            composable("referrals") { ReferralsScreen(container = container, onBack = { nav.popBackStack() }) }
+            composable("studio") { StudioScreen(container = container, onBack = { nav.popBackStack() }) }
+            composable("creators") { CreatorsScreen(container = container, onBack = { nav.popBackStack() }) }
+            composable("settings") { SettingsScreen(container = container, vm = vm, onBack = { nav.popBackStack() }) }
         }
     }
 }

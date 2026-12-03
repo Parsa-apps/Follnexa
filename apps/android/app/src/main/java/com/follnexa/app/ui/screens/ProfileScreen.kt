@@ -13,7 +13,15 @@ import com.follnexa.app.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 
 @Composable
-fun ProfileScreen(container: AppContainer, vm: AppViewModel) {
+fun ProfileScreen(
+    container: AppContainer,
+    vm: AppViewModel,
+    onOpenPoints: () -> Unit = {},
+    onOpenReferrals: () -> Unit = {},
+    onOpenStudio: () -> Unit = {},
+    onOpenCreators: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+) {
     val user by container.sessionManager.user.collectAsState()
     val lang by vm.language.collectAsState(initial = "fa")
     val theme by vm.themeMode.collectAsState(initial = "system")
@@ -49,6 +57,14 @@ fun ProfileScreen(container: AppContainer, vm: AppViewModel) {
             }
         } }
         if (msg != null) Text(msg!!, color = MaterialTheme.colorScheme.primary)
+        Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Workspace", fontWeight = FontWeight.SemiBold)
+            OutlinedButton(onClick = onOpenPoints, modifier = Modifier.fillMaxWidth()) { Text("Points & ledger") }
+            OutlinedButton(onClick = onOpenReferrals, modifier = Modifier.fillMaxWidth()) { Text("Referrals") }
+            OutlinedButton(onClick = onOpenStudio, modifier = Modifier.fillMaxWidth()) { Text("Content Studio") }
+            OutlinedButton(onClick = onOpenCreators, modifier = Modifier.fillMaxWidth()) { Text("Creators") }
+            OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) { Text("Settings") }
+        } }
         Button(onClick = { scope.launch { container.sessionManager.refreshUser(); msg = "Profile refreshed." } }, modifier = Modifier.fillMaxWidth()) { Text("Refresh session") }
         OutlinedButton(onClick = { vm.logout() }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Sign out") }
     }
