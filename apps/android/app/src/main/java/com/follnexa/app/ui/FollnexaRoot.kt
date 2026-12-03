@@ -1,0 +1,95 @@
+package com.follnexa.app.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.follnexa.app.data.AppContainer
+import com.follnexa.app.ui.screens.*
+import com.follnexa.app.ui.viewmodel.AppViewModel
+
+sealed class Dest(val route: String, val label: String, val icon: ImageVector) {
+    data object Dashboard : Dest("dashboard", "Dashboard", Icons.Filled.Dashboard)
+    data object Marketplace : Dest("marketplace", "Marketplace", Icons.Filled.Storefront)
+    data object Campaigns : Dest("campaigns", "Campaigns", Icons.Filled.Campaign)
+    data object Notifications : Dest("notifications", "Notifications", Icons.Filled.Notifications)
+    data object Profile : Dest("profile", "Profile", Icons.Filled.AccountCircle)
+}
+
+private val bottomDests = listOf(Dest.Dashboard, Dest.Marketplace, Dest.Campaigns, Dest.Notifications, Dest.Profile)
+
+@Composable
+fun FollnexaRoot(container: AppContainer) {
+    val vm: AppViewModel = viewModel(factory = AppViewModel.factory(container))
+    val boot by vm.bootstrapping.collectAsState()
+    val user by vm.user.collectAsState()
+    val onboardingDone by vm.onboardingDone.collectAsState()
+    val unread by vm.unread.collectAsState()
+
+    if (boot) {
+        SplashScreen()
+        return
+    }
+
+    val nav = rememberNavController()
+    if (user == null) {
+        NavHost(navController = nav, startDestination = if (onboardingDone) "login" else "onboarding") {
+            composable("onboarding") { OnboardingScreen(onDone = { vm.completeOnboarding(); nav.navigate("login") { popUpTo("onboarding") { inclusive = true } } }) }
+            composable("login") { LoginScreen(vm = vm, onRegister = { nav.navigate("register") }) }
+            composable("register") { RegisterScreen(vm = vm, onLogin = { nav.popBackStack() }) }
+        }
+        return
+    }
+
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                val entry by nav.currentBackStackEntryAsState()
+                val current = entry?.destination?.route
+                bottomDests.forEach { d ->
+                    NavigationBarItem(
+                        selected = current == d.route,
+                        onClick = {
+                            nav.navigate(d.route) {
+                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        icon = {
+                            if (d == Dest.Notifications && unread > 0) {
+                                BadgedBox(badge = { Badge { Text(unread.coerceAtMost(99).toString()) } }) {
+                                    Icon(d.icon, contentDescription = d.label)
+                                }
+                            } else Icon(d.icon, contentDescription = d.label)
+                        },
+                        label = { Text(d.label) }
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        NavHost(navController = nav, startDestination = Dest.Dashboard.route, modifier = Modifier.padding(padding)) {
+            composable(Dest.Dashboard.route) { DashboardScreen(container = container, onOpenMarketplace = { nav.navigate(Dest.Marketplace.route) }, onOpenOrders = { nav.navigate("orders") }) }
+            composable(Dest.Marketplace.route) { MarketplaceScreen(container = container, onOpenService = { nav.navigate("service/$it") }) }
+            composable(Dest.Campaigns.route) { CampaignsScreen(container = container) }
+            composable(Dest.Notifications.route) { NotificationsScreen(container = container) }
+            composable(Dest.Profile.route) { ProfileScreen(container = container, vm = vm) }
+            composable("service/{id}") { back -> ServiceDetailScreen(container = container, serviceId = back.arguments?.getString("id") ?: "", onBack = { nav.popBackStack() }) }
+            composable("orders") { OrdersScreen(container = container, onBack = { nav.popBackStack() }) }
+        }
+    }
+}

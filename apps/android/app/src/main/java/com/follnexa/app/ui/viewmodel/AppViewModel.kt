@@ -1,0 +1,61 @@
+package com.follnexa.app.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.follnexa.app.data.AppContainer
+import com.follnexa.app.data.model.User
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class AppViewModel(private val container: AppContainer) : ViewModel() {
+    val user: StateFlow<User?> = container.sessionManager.user
+    val unread = container.sessionManager.unread
+    val language = container.preferences.language
+    val themeMode = container.preferences.themeMode
+
+    private val _bootstrapping = MutableStateFlow(true)
+    val bootstrapping: StateFlow<Boolean> = _bootstrapping.asStateFlow()
+
+    private val _onboardingDone = MutableStateFlow(false)
+    val onboardingDone: StateFlow<Boolean> = _onboardingDone.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _onboardingDone.value = container.preferences.isOnboardingDone()
+            container.sessionManager.restore()
+            _bootstrapping.value = false
+        }
+    }
+
+    fun completeOnboarding() {
+        viewModelScope.launch {
+            container.preferences.setOnboardingDone()
+            _onboardingDone.value = true
+        }
+    }
+
+    fun setLanguage(lang: String) { viewModelScope.launch { container.preferences.setLanguage(lang) } }
+    fun setThemeMode(mode: String) { viewModelScope.launch { container.preferences.setThemeMode(mode) } }
+
+    fun login(email: String, password: String, onResult: (Result<User>) -> Unit) {
+        viewModelScope.launch { onResult(container.sessionManager.login(email, password)) }
+    }
+
+    fun register(name: String, email: String, password: String, referral: String?, onResult: (Result<User>) -> Unit) {
+        viewModelScope.launch { onResult(container.sessionManager.register(name, email, password, referral)) }
+    }
+
+    fun refreshUser() { viewModelScope.launch { container.sessionManager.refreshUser() } }
+
+    fun logout() { viewModelScope.launch { container.sessionManager.logout() } }
+
+    companion object {
+        fun factory(container: AppContainer) = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T = AppViewModel(container) as T
+        }
+    }
+}
