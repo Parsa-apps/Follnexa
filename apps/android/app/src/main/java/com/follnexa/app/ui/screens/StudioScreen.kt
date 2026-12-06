@@ -12,6 +12,8 @@ import com.follnexa.app.data.AppContainer
 import com.follnexa.app.data.model.ContentItem
 import com.follnexa.app.data.model.ContentRequest
 import com.follnexa.app.ui.common.FollnexaLoading
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.MainScope
 
 @Composable
 fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
@@ -38,9 +40,9 @@ fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Caption / draft") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Spacer(Modifier.height(8.dp))
-            Button(onClick = {
+            Button(onClick = suspend {
                 if (title.isBlank()) return@Button
-                kotlinx.coroutines.MainScope().launch {
+                kotlinx.coroutines.launch {
                     container.repository.createContent(ContentRequest(title = title, body = body, hashtags = "", status = "draft"))
                     title = ""; body = ""; load()
                 }

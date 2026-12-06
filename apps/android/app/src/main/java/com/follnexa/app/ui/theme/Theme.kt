@@ -57,7 +57,7 @@ private val DarkColors = darkColorScheme(
 
 private val FollnexaTypography = Typography(
     displayLarge = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 34.sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.Extrabold, fontSize = 26.sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 26.sp),
     titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp),
     titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 17.sp),
     bodyLarge = TextStyle(fontSize = 16.sp),
