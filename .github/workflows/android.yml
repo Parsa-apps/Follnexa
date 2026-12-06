@@ -22,7 +22,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-          java-architecture: x64
+          architecture: x64
       - name: Verify preinstalled SDK
         run: |
           echo "SDK exists: $([ -d "$ANDROID_SDK_ROOT" ] && echo YES || echo NO)"
