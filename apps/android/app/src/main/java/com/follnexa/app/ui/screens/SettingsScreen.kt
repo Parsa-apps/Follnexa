@@ -35,7 +35,7 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
                 OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text("Bio") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
-                    kotlinx.coroutines.launch {
+                    MainScope.launch {
                         container.repository.updateProfile(com.follnexa.app.data.model.ProfileUpdateRequest(name = name, bio = bio, city = city))
                             .onSuccess { message = "Profile updated"; vm.refreshUser() }
                             .onFailure { message = it.message }

@@ -42,7 +42,7 @@ fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Button(onClick = {
                 if (title.isBlank()) return@Button
-                kotlinx.coroutines.launch {
+                MainScope.launch {
                     container.repository.createContent(ContentRequest(title = title, body = body, hashtags = "", status = "draft"))
                     title = ""; body = ""; load()
                 }
