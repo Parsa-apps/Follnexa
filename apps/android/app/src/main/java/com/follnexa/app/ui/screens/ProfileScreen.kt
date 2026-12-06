@@ -31,8 +31,14 @@ fun ProfileScreen(
     var msg by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
-        container.repository.points().onSuccess { points = it.balance }
-        container.repository.referrals().onSuccess { refCode = it.code }
+        container.repository.points().fold(
+            onSuccess = { points = it.balance },
+            onFailure = { /* handle error silently; state persists */ }
+        )
+        container.repository.referrals().fold(
+            onSuccess = { refCode = it.code },
+            onFailure = { /* handle error silently; state persists */ }
+        )
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

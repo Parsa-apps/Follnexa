@@ -9,9 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.follnexa.app.data.AppContainer
 import com.follnexa.app.ui.viewmodel.AppViewModel
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.MainScope
+import androidx.lifecycle.viewmodel.compose.viewModelScope
 
 @Composable
 fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit) {
@@ -36,7 +34,7 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
                 OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text("Bio") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
-                    GlobalScope.launch {
+                    viewModelScope.launch {
                         container.repository.updateProfile(com.follnexa.app.data.model.ProfileUpdateRequest(name = name, bio = bio, city = city))
                             .onSuccess { message = "Profile updated"; vm.refreshUser() }
                             .onFailure { message = it.message }

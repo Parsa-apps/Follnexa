@@ -30,23 +30,22 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
     }
     LaunchedEffect(Unit) { load() }
     if (loading) { FollnexaLoading(); return }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            TextButton(onClick = onBack) { Text("Back") }
-            Text("Points", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.height(8.dp))
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("Current balance", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("$balance", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                }
-            }
-            if (error != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(error ?: "", color = MaterialTheme.colorScheme.error)
+
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.Start) {
+        TextButton(onClick = onBack) { Text("Back") }
+        Text("Points", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(8.dp))
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp)) {
+                Text("Current balance", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("$balance", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
-        item { Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        if (error != null) {
+            Spacer(Modifier.height(8.dp))
+            Text(error ?: "", color = MaterialTheme.colorScheme.error)
+        }
+        Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         items(items, key = { it.id }) { e ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
