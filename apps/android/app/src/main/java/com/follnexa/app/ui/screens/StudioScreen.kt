@@ -40,7 +40,7 @@ fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("Caption / draft") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Spacer(Modifier.height(8.dp))
-            Button(onClick = suspend {
+            Button(onClick = {
                 if (title.isBlank()) return@Button
                 kotlinx.coroutines.launch {
                     container.repository.createContent(ContentRequest(title = title, body = body, hashtags = "", status = "draft"))
