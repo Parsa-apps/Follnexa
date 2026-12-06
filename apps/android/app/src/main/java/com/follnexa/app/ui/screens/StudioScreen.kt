@@ -12,6 +12,7 @@ import com.follnexa.app.data.AppContainer
 import com.follnexa.app.data.model.ContentItem
 import com.follnexa.app.data.model.ContentRequest
 import com.follnexa.app.ui.common.FollnexaLoading
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.MainScope
 
@@ -42,7 +43,7 @@ fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Button(onClick = {
                 if (title.isBlank()) return@Button
-                MainScope.launch {
+                GlobalScope.launch {
                     container.repository.createContent(ContentRequest(title = title, body = body, hashtags = "", status = "draft"))
                     title = ""; body = ""; load()
                 }
