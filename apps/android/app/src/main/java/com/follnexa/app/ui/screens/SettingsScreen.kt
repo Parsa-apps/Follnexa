@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.follnexa.app.data.AppContainer
 import com.follnexa.app.ui.viewmodel.AppViewModel
-import androidx.lifecycle.viewmodel.compose.viewModelScope
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit) {
@@ -20,6 +20,7 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
     var bio by remember(user?.bio) { mutableStateOf(user?.bio ?: "") }
     var city by remember(user?.city) { mutableStateOf(user?.city ?: "") }
     var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
 
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -34,10 +35,12 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
                 OutlinedTextField(value = bio, onValueChange = { bio = it }, label = { Text("Bio") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(value = city, onValueChange = { city = it }, label = { Text("City") }, modifier = Modifier.fillMaxWidth())
                 Button(onClick = {
-                    viewModelScope.launch {
+                    scope.launch {
                         container.repository.updateProfile(com.follnexa.app.data.model.ProfileUpdateRequest(name = name, bio = bio, city = city))
-                            .onSuccess { message = "Profile updated"; vm.refreshUser() }
-                            .onFailure { message = it.message }
+                            .fold(
+                                onSuccess = { message = "Profile updated"; vm.refreshUser() },
+                                onFailure = { message = it.message }
+                            )
                     }
                 }) { Text("Save profile") }
             } }

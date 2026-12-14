@@ -10,7 +10,16 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   return handleApi(async () => {
     const user = await requireUser();
-    return ok({ sessions: listSessions(getDb(), user.id), currentSessionId: user.sessionId });
+    // Android Gson expects camelCase keys, while listSessions returns raw snake_case rows.
+    const sessions = listSessions(getDb(), user.id).map((session) => ({
+      id: session.id,
+      ip: session.ip,
+      userAgent: session.user_agent,
+      createdAt: session.created_at,
+      lastSeenAt: session.last_seen_at,
+      expiresAt: session.expires_at,
+    }));
+    return ok({ sessions, currentSessionId: user.sessionId });
   })(request);
 }
 

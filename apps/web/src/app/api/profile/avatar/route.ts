@@ -30,7 +30,8 @@ export async function POST(request: NextRequest) {
   return handleApi(async () => {
     const user = await requireUser();
     const form = await request.formData();
-    const file = form.get("avatar");
+    // Accept both the web field name ("avatar") and the Android client field name ("file").
+    const file = form.get("avatar") ?? form.get("file");
     if (!(file instanceof File)) throw new ApiError(422, "file_required", "Choose an image to upload.");
     if (file.size <= 0 || file.size > MAX_BYTES) throw new ApiError(413, "file_too_large", "Image must be smaller than 2 MB.");
     const buffer = Buffer.from(await file.arrayBuffer());

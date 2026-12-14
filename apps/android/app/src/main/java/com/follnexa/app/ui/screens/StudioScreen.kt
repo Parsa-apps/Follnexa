@@ -12,9 +12,7 @@ import com.follnexa.app.data.AppContainer
 import com.follnexa.app.data.model.ContentItem
 import com.follnexa.app.data.model.ContentRequest
 import com.follnexa.app.ui.common.FollnexaLoading
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.MainScope
 
 @Composable
 fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
@@ -23,6 +21,7 @@ fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
     var items by remember { mutableStateOf<List<ContentItem>>(emptyList()) }
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
 
     suspend fun load() {
         loading = true; error = null
@@ -43,7 +42,7 @@ fun StudioScreen(container: AppContainer, onBack: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Button(onClick = {
                 if (title.isBlank()) return@Button
-                GlobalScope.launch {
+                scope.launch {
                     container.repository.createContent(ContentRequest(title = title, body = body, hashtags = "", status = "draft"))
                     title = ""; body = ""; load()
                 }

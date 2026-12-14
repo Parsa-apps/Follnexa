@@ -3,8 +3,8 @@ import bcrypt from "bcryptjs";
 import { nowIso, newId, transaction } from "./util";
 import { applyPoints } from "./points";
 
-const DEMO_PASSWORD = "Follnexa!Demo2026";
-const ADMIN_PASSWORD = "Follnexa!Admin2026";
+const DEMO_PASSWORD = process.env.FOLLNEXA_DEMO_PASSWORD;
+const ADMIN_PASSWORD = process.env.FOLLNEXA_ADMIN_PASSWORD;
 
 function daysFromNow(days: number): string {
   const date = new Date();
@@ -32,6 +32,11 @@ interface SeedUser {
  * appropriate for local/staging environments.
  */
 export function seedDatabase(db: DatabaseSync): void {
+  if (!DEMO_PASSWORD || !ADMIN_PASSWORD) {
+    throw new Error(
+      "FOLLNEXA_DEMO_PASSWORD and FOLLNEXA_ADMIN_PASSWORD must be set before seeding",
+    );
+  }
   const existing = db.prepare("SELECT COUNT(*) AS count FROM users").get() as { count: number };
   if (existing.count > 0) return;
   if (process.env.FOLLNEXA_SKIP_SEED === "true") return;
@@ -687,8 +692,8 @@ export function seedDatabase(db: DatabaseSync): void {
   });
 }
 
-export const DEMO_CREDENTIALS = [
-  { role: "Admin", email: "admin@follnexa.app", password: ADMIN_PASSWORD },
-  { role: "Member", email: "sara@follnexa.app", password: DEMO_PASSWORD },
-  { role: "Creator", email: "nima@follnexa.app", password: DEMO_PASSWORD },
+export const SEED_USER_EMAILS = [
+  { role: "Admin", email: "admin@follnexa.app" },
+  { role: "Member", email: "sara@follnexa.app" },
+  { role: "Creator", email: "nima@follnexa.app" },
 ];

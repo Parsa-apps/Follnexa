@@ -154,9 +154,11 @@ interface FollnexaApi {
     @PATCH("api/profile")
     suspend fun updateProfile(@Body body: ProfileUpdateRequest): ApiEnvelope<ProfileUpdateEnvelope>
 
+    // The multipart part name is set by MultipartBody.Part.createFormData(...) in the
+    // repository; it must be "avatar" to match the server route.
     @Multipart
     @POST("api/profile/avatar")
-    suspend fun uploadAvatar(@Part file: MultipartBody.Part): ApiEnvelope<AvatarData>
+    suspend fun uploadAvatar(@Part avatar: MultipartBody.Part): ApiEnvelope<AvatarData>
 
     @GET("api/sessions")
     suspend fun sessions(): ApiEnvelope<SessionsData>

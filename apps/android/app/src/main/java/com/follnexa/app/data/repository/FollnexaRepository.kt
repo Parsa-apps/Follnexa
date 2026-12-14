@@ -55,8 +55,10 @@ class FollnexaRepository(
     suspend fun profile() = apiCall(tokenStore) { api.profile() }
     suspend fun updateProfile(body: ProfileUpdateRequest) = apiCall(tokenStore) { api.updateProfile(body) }
     suspend fun uploadAvatar(file: File): Result<AvatarData> {
+        // Server contract (apps/web/src/app/api/profile/avatar/route.ts) reads the
+        // multipart field named "avatar" (it also tolerates "file" for older clients).
         val part = MultipartBody.Part.createFormData(
-            "file", file.name, file.asRequestBody("image/*".toMediaTypeOrNull())
+            "avatar", file.name, file.asRequestBody("image/*".toMediaTypeOrNull())
         )
         return apiCall(tokenStore) { api.uploadAvatar(part) }
     }

@@ -32,8 +32,10 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit) {
             loading = true; error = null
             vm.login(email, password) { r -> 
                 loading = false 
-                r.onSuccess { /* login successful - navigation handled by FollnexaRoot */ }
-                r.onFailure { error = it.message ?: "Login failed" }
+                r.fold(
+                    onSuccess = { /* login successful - navigation handled by FollnexaRoot */ },
+                    onFailure = { error = it.message ?: "Login failed" }
+                )
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Signing in..." else "Sign in") }
         Spacer(Modifier.height(12.dp))
@@ -65,8 +67,10 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
             loading = true; error = null
             vm.register(name, email, password, referral.ifBlank { null }) { r -> 
                 loading = false 
-                r.onSuccess { /* registration successful */ }
-                r.onFailure { error = it.message ?: "Registration failed" }
+                r.fold(
+                    onSuccess = { /* registration successful */ },
+                    onFailure = { error = it.message ?: "Registration failed" }
+                )
             }
         }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Creating..." else "Create account") }
         Spacer(Modifier.height(12.dp))
