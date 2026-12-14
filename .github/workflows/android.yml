@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    # Allows manual trigger from GitHub UI or API on any branch
+    # e.g.: gh workflow run android.yml --ref feature/world-class-upgrade
+    branches:
+      - main
+      - '**'
 
 jobs:
   debug-apk:
@@ -23,6 +28,9 @@ jobs:
           distribution: temurin
           java-version: 17
           architecture: x64
+      - name: Accept SDK licenses
+        run: |
+          yes | ${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || echo "Licenses already accepted or sdkmanager not found"
       - name: Verify preinstalled SDK
         run: |
           echo "SDK exists: $([ -d "$ANDROID_SDK_ROOT" ] && echo YES || echo NO)"
@@ -31,18 +39,20 @@ jobs:
           echo "build-tools: $([ -d "$ANDROID_SDK_ROOT/build-tools" ] && echo YES || echo NO)"
           ls "$ANDROID_SDK_ROOT/platform-tools/" 2>/dev/null
           ls "$ANDROID_SDK_ROOT/build-tools/" 2>/dev/null
-      - name: Verify SDK components
+      - name: Install SDK components
         run: |
-          echo "SDK Root: $ANDROID_SDK_ROOT"
-          test -f "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" && echo "sdkmanager: OK" || echo "sdkmanager: MISSING"
-          test -d "$ANDROID_SDK_ROOT/platform-tools" && echo "platform-tools: OK" || echo "platform-tools: MISSING"
-          test -d "$ANDROID_SDK_ROOT/build-tools/35.0.0" && echo "build-tools: OK" || echo "build-tools: MISSING"
+          if [ -d "$ANDROID_SDK_ROOT/cmdline-tools" ]; then
+            ANDROID_CMDLINES=$(ls -d $ANDROID_SDK_ROOT/cmdline-tools/*/ 2>/dev/null | head -1)
+            if [ -n "$ANDROID_CMDLINES" ]; then
+              $ANDROID_CMDLINES/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" 2>&1 | tail -5
+            fi
+          fi
       - uses: gradle/actions/setup-gradle@v4
       - name: Make gradlew executable
         run: chmod +x apps/android/gradlew
       - name: Assemble debug APK
         working-directory: apps/android
-        run: ./gradlew :app:assembleDebug --stacktrace -Dorg.gradle.jvmargs="-Xmx2048m"
+        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx2048m" --stacktrace
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
