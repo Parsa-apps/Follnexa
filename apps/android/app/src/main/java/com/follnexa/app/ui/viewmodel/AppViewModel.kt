@@ -10,6 +10,16 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/**
+ * App-wide session, preference and boot state.
+ *
+ * Coroutine convention for this module (P3-001): anything that must outlive the composition
+ * — session restore, login/register, preference writes, token refresh — runs in
+ * [viewModelScope]. Screens own only composition-scoped work: `LaunchedEffect` for the
+ * initial load of a route and `rememberCoroutineScope()` for a user-triggered action that is
+ * cancelled when the screen leaves the back stack. `GlobalScope` and `MainScope` are banned
+ * in this module.
+ */
 class AppViewModel(private val container: AppContainer) : ViewModel() {
     val user: StateFlow<User?> = container.sessionManager.user
     val unread = container.sessionManager.unread

@@ -44,12 +44,21 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [locale, theme] = await Promise.all([getLocale(), getTheme()]);
+  /** Single source of truth for writing direction: `fa` → RTL, `en` → LTR. */
+  const dir: "rtl" | "ltr" = locale === "fa" ? "rtl" : "ltr";
   return (
-    <html lang={locale} dir={locale === "fa" ? "rtl" : "ltr"} className={theme === "dark" ? "dark" : ""} suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={dir}
+      data-locale={locale}
+      data-theme={theme}
+      className={theme === "dark" ? "dark" : ""}
+      suppressHydrationWarning
+    >
       <body>
         <a
           href="#main"
-          className="fixed start-4 top-4 z-[200] -translate-y-24 rounded-full bg-jade-600 px-4 py-2 text-sm font-semibold text-white transition focus:translate-y-0 focus:outline-none"
+          className="focus-ring fixed start-4 top-4 z-[200] -translate-y-24 rounded-full bg-jade-600 px-4 py-2 text-sm font-semibold text-white transition focus:translate-y-0"
         >
           {locale === "fa" ? "پرش به محتوا" : "Skip to content"}
         </a>

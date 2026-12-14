@@ -2,13 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Native widgets (scrollbars, date pickers, autofill) follow the resolved theme.
+ * The previous `:root { color-scheme: dark }` forced dark native controls even in
+ * light mode, which looked broken on every form.
+ */
 :root {
+  color-scheme: light;
+}
+
+.dark {
   color-scheme: dark;
 }
 
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -17,8 +28,34 @@ body {
   min-height: 100dvh;
 }
 
-[dir="rtl"] body {
+/*
+ * Persian copy is set in Vazirmatn. `font-display` / `font-sans` would otherwise
+ * resolve Manrope first and fall back per glyph, mixing two typefaces inside one
+ * heading and breaking weight consistency.
+ */
+[dir="rtl"] body,
+[dir="rtl"] .font-sans,
+[dir="rtl"] .font-display {
   font-family: "Vazirmatn Variable", "Manrope Variable", system-ui, sans-serif;
+}
+
+/*
+ * Arabic-script letterforms are joined; positive tracking splits the joins and
+ * makes Persian labels hard to read. Latin tracking utilities are neutralised
+ * only inside RTL documents.
+ */
+[dir="rtl"] :is(.tracking-wide, .tracking-widest) {
+  letter-spacing: normal;
+}
+
+/*
+ * Safety net for interactive elements that do not use the `.focus-ring` utility
+ * (footer links, summary, bare anchors). `:where()` keeps specificity at zero so
+ * `.focus-ring` still wins.
+ */
+:where(a, button, summary, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid #12b18c;
+  outline-offset: 2px;
 }
 
 ::selection {
@@ -74,6 +111,16 @@ body {
     @apply bg-gradient-to-r from-jade-600 via-jade-500 to-sand-500 bg-clip-text text-transparent dark:from-jade-300 dark:via-jade-400 dark:to-sand-300;
   }
 
+  /* Gradients read left-to-right by default; mirror them for RTL documents.
+     `dir` and `.dark` both live on <html>, hence the compound selector. */
+  [dir="rtl"] .gradient-text {
+    background-image: linear-gradient(to left, #068d72, #12b18c, #d3a454);
+  }
+
+  .dark[dir="rtl"] .gradient-text {
+    background-image: linear-gradient(to left, #6ce3c2, #34cda6, #e9d5a5);
+  }
+
   .card-hover {
     @apply transition duration-300 hover:-translate-y-1 hover:shadow-lift;
   }
@@ -90,13 +137,5 @@ body {
   }
 }
 
-/* Native form controls inherit the design language in both themes. */
-input[type="date"],
-input[type="datetime-local"] {
-  color-scheme: light;
-}
-
-.dark input[type="date"],
-.dark input[type="datetime-local"] {
-  color-scheme: dark;
-}
+/* Native form controls inherit the design language in both themes through the
+   `color-scheme` declarations on :root / .dark above. */

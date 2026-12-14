@@ -36,7 +36,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-cream dark:bg-ink-950">
       <SiteHeader locale={locale as Locale} user={null} />
-      <main id="main" className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 lg:px-8">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto max-w-7xl px-4 pb-20 pt-8 outline-none sm:px-6 lg:px-8"
+      >
         {children}
       </main>
       <SiteFooter locale={locale as Locale} />

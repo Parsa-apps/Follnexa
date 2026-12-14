@@ -1,6 +1,21 @@
 package com.follnexa.app.ui.common
 
 import com.follnexa.app.R
+import com.follnexa.app.data.api.ApiException
+import java.io.IOException
+
+/**
+ * Maps a failed API call onto the Follnexa envelope code that [errorRes] understands.
+ *
+ * Screens never read `Throwable.message` directly for the error state: the raw message is
+ * English-only and can be null, while the envelope code is stable and localizable.
+ * Transport failures have no envelope, so they map onto `network_error`.
+ */
+fun Throwable.toErrorCode(): String? = when (this) {
+    is ApiException -> code
+    is IOException -> "network_error"
+    else -> null
+}
 
 /**
  * Maps a server error code (Follnexa envelope `error.code`) onto the closest
