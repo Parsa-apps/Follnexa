@@ -32,27 +32,37 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
     LaunchedEffect(Unit) { load() }
     if (loading) { FollnexaLoading(); return }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.Start) {
-        TextButton(onClick = onBack) { Text("Back") }
-        Text("Points", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-        Spacer(Modifier.height(8.dp))
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text("Current balance", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("$balance", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Column(horizontalAlignment = Alignment.Start) {
+                TextButton(onClick = onBack) { Text("Back") }
+                Text("Points", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(8.dp))
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Current balance", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("$balance", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                if (error != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(error ?: "", color = MaterialTheme.colorScheme.error)
+                }
+                Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
         }
-        if (error != null) {
-            Spacer(Modifier.height(8.dp))
-            Text(error ?: "", color = MaterialTheme.colorScheme.error)
-        }
-        Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        items(items, key = { entry: LedgerEntry -> entry.id }) { entry ->
+        items(items, key = { entry -> entry.id }) { entry ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(entry.type, fontWeight = FontWeight.SemiBold)
-                        Text((if (entry.amount > 0) "+" else "") + entry.amount.toString(), color = if (entry.amount >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                        Text(
+                            (if (entry.amount > 0) "+" else "") + entry.amount.toString(),
+                            color = if (entry.amount >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                        )
                     }
                     Text(entry.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("Balance after: ${entry.balanceAfter}", style = MaterialTheme.typography.bodySmall)
