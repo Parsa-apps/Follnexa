@@ -147,6 +147,7 @@
     <string name="error_email_invalid">Enter a valid email address.</string>
     <string name="error_password_required">Enter your password.</string>
     <string name="error_password_short">Use at least 8 characters.</string>
+    <string name="error_password_rule">Use at least 8 characters with a letter and a number.</string>
     <string name="error_password_mismatch">Passwords do not match.</string>
     <string name="error_name_required">Enter your full name.</string>
     <string name="error_handle_invalid">Use 3–24 lowercase letters, numbers or underscores.</string>

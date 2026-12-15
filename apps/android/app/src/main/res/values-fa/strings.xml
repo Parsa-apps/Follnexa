@@ -147,6 +147,7 @@
     <string name="error_email_invalid">ایمیل معتبر وارد کنید.</string>
     <string name="error_password_required">رمز عبور را وارد کنید.</string>
     <string name="error_password_short">حداقل ۸ کاراکتر استفاده کنید.</string>
+    <string name="error_password_rule">حداقل ۸ کاراکتر شامل حرف و عدد استفاده کنید.</string>
     <string name="error_password_mismatch">رمزهای عبور یکسان نیستند.</string>
     <string name="error_name_required">نام و نام خانوادگی را وارد کنید.</string>
     <string name="error_handle_invalid">از ۳ تا ۲۴ حرف کوچک، عدد یا زیرخط استفاده کنید.</string>

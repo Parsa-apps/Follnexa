@@ -43,6 +43,22 @@ Apply the schema:
 sudo mysql -u follnexa -p follnexa < backend/php/migrations/001_schema.sql
 ```
 
+## Seed demo accounts (required for first-run login)
+
+The registration endpoint is self-service, but a fresh database contains no
+users, so logins against the documented demo accounts fail with
+`invalid_credentials`. After applying migrations, run:
+
+```bash
+sudo php8.3 /var/www/parsa-apps/follnexa/seed.php
+```
+
+The script is idempotent (existing accounts are never overwritten). Set
+`FOLLNEXA_ADMIN_PASSWORD` / `FOLLNEXA_DEMO_PASSWORD` in `.env` to choose the
+passwords; when missing, random ones are generated and printed once. Reset a
+single account with `sudo php8.3 seed.php --reset-password admin@follnexa.app`.
+
+
 ## Application files
 
 Copy `backend/php/` to `/var/www/follnexa/api` (or your preferred path):

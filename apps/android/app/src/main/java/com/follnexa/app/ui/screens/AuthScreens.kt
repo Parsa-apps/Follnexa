@@ -32,8 +32,18 @@ private fun validateEmail(email: String): Int? = when {
     else -> null
 }
 
-private fun validatePassword(password: String): Int? =
-    if (password.length < 8) R.string.error_password_short else null
+/**
+ * Mirrors the server register/login schema exactly: at least 8 characters with
+ * at least one letter and one digit. Without the letter+digit check the client
+ * lets passwords through that the server then rejects with a 422, which the
+ * app maps to a generic "something went wrong" — the register screen felt
+ * broken on first-run because of this mismatch.
+ */
+private fun validatePassword(password: String): Int? = when {
+    password.length < 8 -> R.string.error_password_short
+    !password.any { it.isLetter() } || !password.any { it.isDigit() } -> R.string.error_password_rule
+    else -> null
+}
 
 @Composable
 fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -> Unit) {
@@ -147,6 +157,8 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
             value = password, onValueChange = { password = it },
             label = { Text("Password") }, modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(), singleLine = true,
+            // Same rule as the web register form and the server schema.
+            supportingText = { Text(stringResource(R.string.error_password_rule)) },
         )
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
