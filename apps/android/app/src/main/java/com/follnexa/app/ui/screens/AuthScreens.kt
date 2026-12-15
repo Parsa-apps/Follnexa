@@ -21,15 +21,16 @@ import com.follnexa.app.ui.viewmodel.AppViewModel
  * Minimum client-side validation before a request reaches the server. Mirrors the server
  * schema so the user gets an instant, localized message instead of a round-trip failure.
  *
- * Returns the string resource id of the error message (resolved inside a composable
- * context), or null when the input is valid.
+ * Returns the string resource id of the error message, or null when the input is valid.
+ * The resource is resolved to a String inside each composable body (never inside an
+ * `onClick` lambda, which is not a composable context).
  */
 private fun validateName(name: String): Int? =
     if (name.trim().isEmpty()) R.string.error_name_required else null
 
 private fun validateEmail(email: String): Int? = when {
     email.trim().isEmpty() -> R.string.error_email_required
-    !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> R.string.error_email_invalid
+    !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> R.string.error_email_invalid
     else -> null
 }
 
@@ -42,6 +43,15 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
     var password by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    // Pre-resolve validation messages in composable context (stringResource is @Composable).
+    // These are applied to `error` only after the user taps Sign in (see onClick),
+    // so nothing is shown before the first submit attempt.
+    val emailErr = validateEmail(email)
+    val passErr = validatePassword(password)
+    val validationError: String? = if (emailErr != null) stringResource(emailErr)
+    else if (passErr != null) stringResource(passErr) else null
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Welcome back", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
@@ -66,10 +76,9 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
         Button(
             onClick = {
                 loading = true; error = null
-                val emailErr = validateEmail(email)
-                val passErr = validatePassword(password)
-                if (emailErr != null) { error = stringResource(emailErr); loading = false; return@Button }
-                if (passErr != null) { error = stringResource(passErr); loading = false; return@Button }
+                validationError?.let { err ->
+                    error = err; loading = false; return@Button
+                }
                 vm.login(email.trim(), password) { r ->
                     loading = false
                     r.fold(
@@ -103,6 +112,17 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
     var referral by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+
+    // Pre-resolve validation messages in composable context; applied to `error`
+    // only after the user taps Create account (see onClick).
+    val nameErr = validateName(name)
+    val emailErr = validateEmail(email)
+    val passErr = validatePassword(password)
+    val validationError: String? = if (nameErr != null) stringResource(nameErr)
+    else if (emailErr != null) stringResource(emailErr)
+    else if (passErr != null) stringResource(passErr)
+    else null
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Create your account", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
@@ -135,12 +155,9 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
         Button(
             onClick = {
                 loading = true; error = null
-                val nameErr = validateName(name)
-                val emailErr = validateEmail(email)
-                val passErr = validatePassword(password)
-                if (nameErr != null) { error = stringResource(nameErr); loading = false; return@Button }
-                if (emailErr != null) { error = stringResource(emailErr); loading = false; return@Button }
-                if (passErr != null) { error = stringResource(passErr); loading = false; return@Button }
+                validationError?.let { err ->
+                    error = err; loading = false; return@Button
+                }
                 vm.register(name.trim(), email.trim(), password, referral.trim().takeIf { it.isNotEmpty() }) { r ->
                     loading = false
                     r.fold(
@@ -167,6 +184,12 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var sent by remember { mutableStateOf(false) }
+
+    // Pre-resolve validation message in composable context; applied to `error`
+    // only after the user taps Send reset link (see onClick).
+    val emailErr = validateEmail(email)
+    val validationError: String? = if (emailErr != null) stringResource(emailErr) else null
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Forgot password", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
@@ -190,8 +213,9 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
         Button(
             onClick = {
                 loading = true; error = null
-                val emailErr = validateEmail(email)
-                if (emailErr != null) { error = stringResource(emailErr); loading = false; return@Button }
+                validationError?.let { err ->
+                    error = err; loading = false; return@Button
+                }
                 vm.forgotPassword(email.trim()) { r ->
                     loading = false
                     r.fold(
@@ -214,6 +238,10 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var reset by remember { mutableStateOf(false) }
+
+    val passErr = validatePassword(password)
+    val validationError: String? = if (passErr != null) stringResource(passErr) else null
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Reset password", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
@@ -230,7 +258,8 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
             label = { Text("Confirm password") }, modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(), singleLine = true,
         )
-        error?.let {
+        val mismatchError: String? = if (password != confirm) stringResource(R.string.error_password_mismatch) else null
+        (error ?: mismatchError)?.let {
             Spacer(Modifier.height(8.dp))
             Text(text = it, color = MaterialTheme.colorScheme.error)
         }
@@ -243,9 +272,9 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
         Button(
             onClick = {
                 loading = true; error = null
-                val passErr = validatePassword(password)
-                if (passErr != null) { error = stringResource(passErr); loading = false; return@Button }
-                if (password != confirm) { error = stringResource(R.string.error_password_mismatch); loading = false; return@Button }
+                (validationError ?: mismatchError)?.let { err ->
+                    error = err; loading = false; return@Button
+                }
                 vm.resetPassword(token, password) { r ->
                     loading = false
                     r.fold(
