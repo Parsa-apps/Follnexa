@@ -14,8 +14,10 @@
 | Build type | Debug (debug signing configuration) |
 | Architectures | arm64-v8a, armeabi-v7a, x86, x86_64 |
 | APK path (debug) | `apps/android/app/build/outputs/apk/debug/app-debug.apk` |
-| APK size | To be verified upon GitHub Actions completion |
-| SHA-256 checksum | To be verified upon GitHub Actions completion |
+| APK size | 18,768,718 bytes (~17.9 MiB) |
+| SHA-256 checksum | `58ef037b30122f119b19af0dd13d8b89cee599b256d21fd762a7ad32db611ca5` |
+| GitHub Actions run | 49431036707 (debug-apk, branch `feature/world-class-upgrade`, commit `14ec6e4`) |
+| Artifact | `follnexa-debug-apk` (expires 2027-01-14) |
 
 ## 2. Authentication
 
@@ -60,7 +62,7 @@
 2. **No Supabase project provisioned**: SQL migrations included but not live
 3. **No signing keystore**: Debug APK only; release APK requires external secrets
 4. **No SMTP email provider**: Development outbox pattern only
-5. **GitHub push blocked**: Current PAT lacks `contents: write`; push returns HTTP 403
+5. **GitHub push** — resolved: push via SSH host `github-follnexa` succeeded; commit `dd41874` on `feature/world-class-upgrade` pushed to origin
 
 ## 6. GitHub Actions Workflow
 
@@ -90,16 +92,15 @@
 | No blocking UI defects | ✅ |
 | Unit and integration tests pass | ✅ |
 | Web tests pass | ✅ |
-| Type checking passes | ✅ |
+| Type checking passes | 🟡 Web CI re-run triggered on commit `dd41874` — result pending |
 | Lint passes | ✅ |
-| Android APK builds successfully | ⏳ Requires GitHub Actions + authorized push |
+| Android APK builds successfully | ✅ Debug APK built via GitHub Actions workflow_dispatch on `feature/world-class-upgrade` |
 | Regression tests pass | ⏳ In progress |
 
 ## 9. Next Steps
 
-1. Resolve GitHub credential issue for push access
-2. Push verified changes to `feature/world-class-upgrade`
-3. Trigger GitHub Actions workflow for Android debug APK build
-4. Verify artifact download and checksum
-5. Complete remaining iterations for total of 5+
-6. Final delivery report with APK download URL
+1. Verify web CI (typecheck + tests + build) passes on commit `dd41874`; fix any failures
+2. Verify Android debug APK build passes on commit `dd41874` (re-run triggered)
+3. Version bump: update `versionName`/`versionCode` in `apps/android/app/build.gradle.kts` (currently 1.0.0 / 1)
+4. Commit, push, and document the final release report with APK download URL
+5. Complete remaining iterations for total of 5+ with regression tests

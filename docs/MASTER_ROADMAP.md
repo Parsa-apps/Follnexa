@@ -31,13 +31,13 @@
 | Security fix | Remove hardcoded credentials from seed.ts; env vars + guard | parsa-commander | Done |
 | Android UI tests | Compose UI tests for key screens | parsa-qa | In progress |
 | Android instrumentation | Espresso tests | parsa-qa | Planned |
-| GitHub Actions fix | Diagnose android.yml build failure; harden CI/CD | parsa-devops | In progress |
-| Version bump | Update versionName/versionCode | parsa-devops | Planned |
+| GitHub Actions fix | Diagnose android.yml build failure; harden CI/CD | parsa-devops | Done — `workflow_dispatch` works on feature branches; debug APK build succeeded |
+| Version bump | Update versionName/versionCode | parsa-devops | Planned — currently 1.0.0 / 1 |
 | Feature branch | `feature/world-class-upgrade` | parsa-commander | Done |
-| Commit | Stage and commit all changes | parsa-commander | Done |
-| Push | Push to remote (ssh github-follnexa) | parsa-commander | Done |
-| Debug APK | Build via GitHub Actions | GitHub Actions | Blocked — needs workflow_dispatch trigger |
-| Web build | Build and verify Next.js production build | CI | Depends on push |
+| Commit | Stage and commit all changes | parsa-commander | Done (commit `dd41874`) |
+| Push | Push to remote (ssh github-follnexa) | parsa-commander | Done — `14ec6e4 → dd41874` pushed |
+| Debug APK | Build via GitHub Actions | GitHub Actions | Done — artifact `follnexa-debug-apk`, 18,768,718 bytes, sha256 `58ef037b...` (run 49431036707; expires 2027-01-14) |
+| Web build | Build and verify Next.js production build | CI | Depends on typecheck/test passing (re-run triggered on `dd41874`) |
 
 ## Phase 3 — Hardening & Release (PLANNED)
 

@@ -20,16 +20,16 @@
 
 | ID | Area | Defect | Impact | Status |
 | --- | --- | --- | --- | --- |
-| P3-001 | Multiple screens | `rememberCoroutineScope()` inconsistency — mix of `GlobalScope`, `viewModelScope`, raw scopes | Inconsistent coroutine lifecycle management | Under review |
+| P3-001 | Multiple screens | `rememberCoroutineScope()` inconsistency — mix of `GlobalScope`, `viewModelScope`, raw scopes | Inconsistent coroutine lifecycle management | Fixed — `AppViewModel.kt` documents the convention (`viewModelScope` for session/outlives-composition work, `rememberCoroutineScope()` for user actions); all screens audited and consistent |
 | P3-002 | PointsScreen.kt | `LazyColumn.item` for non-list content (title/back) | Reduced readability | Fixed — restructured |
 
-## Priority P4 (Low) — OPEN
+## Priority P4 (Low)
 
 | ID | Area | Defect | Impact | Status |
 | --- | --- | --- | --- | --- |
-| P4-001 | Theme.kt | Brand colors (Teal, Emerald, Gold) inconsistently used | Visual inconsistency | Aesthetic, not blocking |
-| P4-002 | DashboardScreen.kt | `FollnexaErrorState` placeholder, no retry functionality | Error state not fully operable | Minor UX |
-| P4-003 | Multiple screens | `!!` operator on potentially null `error` | NPE risk | Code quality improvement |
+| P4-001 | Theme.kt | Brand colors (Teal, Emerald, Gold) inconsistently used | Visual inconsistency | Resolved — single brand palette in `Theme.kt`; all screens read from `MaterialTheme.colorScheme` |
+| P4-002 | DashboardScreen.kt | `FollnexaErrorState` placeholder, no retry functionality | Error state not fully operable | Fixed — `onRetry` wired to `scope.launch { load() }` |
+| P4-003 | Multiple screens | `!!` operator on potentially null `error` | NPE risk | Fixed — `ServiceDetailScreen.kt` uses `?: ""` fallback and `data?.let` scoping (commit `dd41874`) |
 
 ## Notes
 

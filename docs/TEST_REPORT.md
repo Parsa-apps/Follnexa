@@ -10,8 +10,8 @@
 | `@follnexa/core` | `packages/core/test/core.test.ts` | 16 | ✅ Passing |
 | `@follnexa/web` | `apps/web/test/points.test.ts` | 5 | ✅ Passing |
 | `@follnexa/web` | `apps/web/test/rate-limit.test.ts` | 3 | ✅ Passing |
-| `@follnexa/web` | `apps/web/test/auth-error.test.ts` (new) | 3 | ✅ Added (CI pending) |
-| **Total** | | **27** | ✅ **All passing** (CI pending) |
+| `@follnexa/web` | `apps/web/test/auth-error.test.ts` (fixed) | 5 | 🟡 Fix committed `dd41874`; CI re-run triggered — pending |
+| **Total** | | **29** | 🟡 All suites authored; CI re-run pending |
 
 ## 2. Static Analysis
 

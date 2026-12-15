@@ -111,14 +111,26 @@
 
 **Build result**: Push to `feature/world-class-upgrade` succeeded. Android APK build workflow trigger updated (workflow_dispatch now supports feature branches). Manual trigger required via GitHub UI or `gh workflow run android.yml --ref feature/world-class-upgrade`.
 
-**Remaining**: Trigger Android debug APK build; verify artifact; run unit tests in CI; expand test coverage.
+**Status**: Android debug APK build verified on GitHub Actions (artifact `follnexa-debug-apk`, 18,768,718 bytes, sha256 `58ef037b30122f119b19af0dd13d8b89cee599b256d21fd762a7ad32db611ca5`, run 49431036707). Web CI typecheck failure fixed by correcting `auth-error.test.ts` imports; CI re-run triggered on commit `dd41874` — result pending.
+
+**Fixes committed and pushed** (commit `dd41874`, branch `feature/world-class-upgrade`, pushed via SSH `github-follnexa`):
+- `apps/web/test/auth-error.test.ts` — imports `loginUser`/`registerUser` from the real module `../src/server/services/auth` (they throw `ApiError`); asserts status/code (`401 invalid_credentials`, `409 email_taken`, `429 rate_limited`) instead of a fabricated `{ok, error}` shape; adds schema-rejection cases for malformed/empty email.
+- `apps/android/app/src/main/java/com/follnexa/app/ui/screens/ServiceDetailScreen.kt` — removed unsafe `!!` on `error`/`data`/`msg` (P4-003); safe `?:` fallback and `data?.let` scoping.
 
 ---
 
-## Iteration 5 — Stabilization & Release (PLANNED)
+## Iteration 5 — Stabilization & Release (IN PROGRESS)
 
-**Date**: 2026-12-14  
-**Focus**: Stabilize build, finalize tests, prepare release report
+**Date**: 2026-12-15  
+**Focus**: Verify CI on commit `dd41874`, version bump, final release report, 5+ improvement iterations
+
+**Planned items**:
+- Verify web typecheck/test suites pass in CI re-run
+- Verify Android debug APK build passes with the `!!` fix (re-trigger triggered)
+- Version bump: update `versionName`/`versionCode` in `apps/android/app/build.gradle.kts` (currently 1.0.0 / 1)
+- Final release report with APK artifact URL and checksum
+- Validate all P3/P4 defects addressed
+- Review and harden CI/CD workflows
 
 **Planned items**:
 - Trigger Android debug APK build via GitHub Actions on `feature/world-class-upgrade`
