@@ -1,7 +1,7 @@
 package com.follnexa.app.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -49,13 +49,13 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
             Text(error ?: "", color = MaterialTheme.colorScheme.error)
         }
         Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        lazyColumn(
+        items(
             items = itemsState,
-            Arrangement.spacedBy(8.dp)
+            key = { entry -> entry.id }
         ) { entry ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(entry.type, fontWeight = FontWeight.SemiBold)
                         Text(
                             (if (entry.amount > 0) "+" else "") + entry.amount.toString(),
