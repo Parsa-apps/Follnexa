@@ -1,7 +1,7 @@
 package com.follnexa.app.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,7 +34,7 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
     LaunchedEffect(Unit) { load() }
     if (loading) { FollnexaLoading(); return }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = androidx.compose.foundation.Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.Start) {
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.Start) {
         TextButton(onClick = onBack) { Text("Back") }
         Text("Points", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(8.dp))
@@ -49,13 +49,13 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
             Text(error ?: "", color = MaterialTheme.colorScheme.error)
         }
         Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        items(
+        lazyColumn(
             items = itemsState,
-            key = { entry -> entry.id }
-        ) { entry ->
+            Arrangement.spacedBy(8.dp)
+        ) { entry: LedgerEntry ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.Arrangement.SpaceBetween) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
                         Text(entry.type, fontWeight = FontWeight.SemiBold)
                         Text(
                             (if (entry.amount > 0) "+" else "") + entry.amount.toString(),
