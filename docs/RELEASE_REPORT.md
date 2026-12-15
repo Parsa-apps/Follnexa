@@ -102,7 +102,23 @@
 | Android APK builds successfully | ✅ Debug APK built via GitHub Actions (run 49440047951, commit `65d20bc`) |
 | Regression tests pass | ⏳ In progress (Android UI tests require emulator/device) |
 
-## 9. Next Steps (per commander priority)
+## 9. Final deployment update — 2026-12-15
+
+See `docs/DEPLOYMENT_AND_TEST_REPORT.md` for raw evidence.
+
+- Commit `de9eafc` pushed to `feature/world-class-upgrade`.
+- Standalone PHP 8.3 + MariaDB API deployed at `https://parsa-apps.ir/api/`
+  on the Parsa Apps Ubuntu server (`94.183.214.31`); 19 tables in database `follnexa`.
+- All 39 Android API paths have handlers; no Supabase reference remains in runtime code.
+- GitHub Actions run `49458070578` succeeded with `API_BASE_URL=https://parsa-apps.ir`
+  compiled into BuildConfig; artifact `follnexa-debug-apk` (19,504,017 bytes),
+  SHA-256 `dac983d46db665e27f23437dc48ad72cdd38148f723752e827dc9a07c0b56796`,
+  checksum verified locally.
+- Live API smoke test with a temporary account passed for registration,
+  duplicate detection, login, wrong-password rejection, logout, session
+  revocation, password recovery request and every core feature endpoint.
+
+## 10. Next Steps (per commander priority)
 
 1. ✅ Fix login/registration — done (client validation + server error handling)
 2. ⏳ Set up custom backend on Ubuntu server — PHP 8.3 + MariaDB code in

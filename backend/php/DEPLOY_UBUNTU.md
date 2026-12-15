@@ -4,6 +4,18 @@ This directory contains the standalone Follnexa API (PHP 8.3) that replaces any
 Supabase dependency for registration, login, users, sessions, and password
 recovery. It runs on your own Parsa Apps Ubuntu server behind your own domain.
 
+## Live Parsa Apps deployment (2026-12-15)
+
+The API is deployed at `/var/www/parsa-apps/follnexa` on the Parsa Apps Ubuntu
+server and served under `https://parsa-apps.ir/api/`. Nginx routes `/api/*` to
+`public/api/index.php` through `/etc/nginx/snippets/follnexa-api.conf`; the
+existing site configuration was backed up before the include was added.
+`api.parsa-apps.ir` still resolves to a different host and is not used.
+
+Environment variables are stored in `/var/www/parsa-apps/follnexa/.env`
+(root:www-data, mode 640) and were generated on the server. Never commit that
+file. Apply migrations in order: `001_schema.sql`, then `002_marketplace.sql`.
+
 ## Prerequisites (run once on the server)
 
 ```bash
@@ -129,12 +141,13 @@ Build for your server:
 
 ```bash
 cd apps/android
-./gradlew assembleDebug -PapiBaseUrl=https://api.follnexa.example.com
+./gradlew assembleDebug -PapiBaseUrl=https://parsa-apps.ir
 ```
 
-In GitHub Actions, pass the server URL via a repository secret (for example
-`FOLLNEXA_API_BASE_URL`) as the `-PapiBaseUrl` argument. Debug builds shipped
-by CI use the local emulator URL unless overridden.
+In GitHub Actions the base URL comes from the repository variable
+`FOLLNEXA_API_BASE_URL` (or the `api_base_url` dispatch input). The workflow
+fails explicitly when neither is available; it never falls back to the local
+emulator URL.
 
 Network security: cleartext is allowed only for `10.0.2.2`, `localhost`,
 `127.0.0.1`. Production traffic to your domain goes over HTTPS only

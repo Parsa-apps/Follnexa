@@ -56,7 +56,23 @@ Manual verification matrix (from FOLLNEXA_TEST_MATRIX.md) covers 17 Android scre
 4. Web API error-state testing expanded (auth-error.test.ts added; rate-limit, email-taken covered)
 5. No cross-platform state consistency tests
 
-## 6. Next Steps
+## 6. Live backend verification — 2026-12-15
+
+Full results and raw evidence: `docs/DEPLOYMENT_AND_TEST_REPORT.md`.
+
+| Check | Result |
+|---|---|
+| PHP syntax (`php -l`, 42 files) | ✅ no errors or warnings |
+| 39 Android API paths → PHP handlers | ✅ covered (`ROUTE_COVERAGE.md`) |
+| WCAG contrast pairs (34 computed) | ✅ minimum 3.42:1, all thresholds met |
+| Registration / duplicate / wrong password / login / logout | ✅ live MariaDB, temporary account |
+| Core feature endpoints after login | ✅ 13/13 GET + profile/studio/content mutations |
+| APK build with real API URL | ✅ run `49458070578`, checksum verified |
+| On-device install / real phone | ⚠️ not performed by commander — user verification required |
+
+Test accounts were deleted; `SELECT COUNT(*) FROM users` → `0`.
+
+## 7. Next Steps
 
 - Add Espresso instrumentation tests for critical user journeys (register → login → dashboard)
 - Execute Android unit tests via `./gradlew jvmTest` on GitHub Actions runners

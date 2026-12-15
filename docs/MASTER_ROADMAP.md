@@ -38,7 +38,12 @@
 | Push | Push to remote (ssh github-follnexa) | parsa-commander | Done — pushed to origin |
 | Debug APK | Build via GitHub Actions | GitHub Actions | Done — artifact `follnexa-debug-apk`, 18,789,660 bytes, sha256 `4ca85fc3...` (run 49440047951, commit `65d20bc`; expires 2027-01-14) |
 | Web build | Build and verify Next.js production build | CI | Done — passing (run 49438434729) |
-| Custom PHP backend | PHP 8.3 + MariaDB auth API on Parsa Apps Ubuntu server | parsa-backend | Code delivered (`backend/php/`); deploy per `DEPLOY_UBUNTU.md` |
+| Custom PHP backend | PHP 8.3 + MariaDB API on Parsa Apps Ubuntu server | parsa-backend | Done — deployed at `https://parsa-apps.ir/api/`, 19 tables, all 39 Android paths covered |
+| Supabase removal | No runtime dependency on Supabase | parsa-commander | Done — no references in Android/web/PHP runtime source |
+| Theme contrast | WCAG AA in light/dark, system bars, splash | parsa-flutter | Done — 34 pairs verified, min 3.42:1 |
+| Password reset deep link | Open in-app reset screen from API link | parsa-commander | Done — `https://parsa-apps.ir/reset-password?token=...` |
+| Real API URL in APK | CI injects `apiBaseUrl` | parsa-devops | Done — repo variable set, run `49458070578` success |
+| Live smoke test | Register/login/logout/reset request/session/features | parsa-commander | Done — see `docs/DEPLOYMENT_AND_TEST_REPORT.md` |
 
 ## Phase 3 — Hardening & Release (PLANNED)
 
