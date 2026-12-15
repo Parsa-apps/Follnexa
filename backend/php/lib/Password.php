@@ -6,12 +6,6 @@ declare(strict_types=1);
  * clients never see hashes.
  */
 
-use function password_hash;
-use function password_verify;
-use function PASSWORD_ARGON2ID;
-use function PASSWORD_DEFAULT;
-use function defined;
-
 function hashPassword(string $password): string
 {
     $algo = defined('PASSWORD_ARGON2ID') ? PASSWORD_ARGON2ID : PASSWORD_DEFAULT;

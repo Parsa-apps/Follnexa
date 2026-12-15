@@ -12,6 +12,7 @@ import com.follnexa.app.data.AppContainer
 import com.follnexa.app.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(
     container: AppContainer,
@@ -52,11 +53,19 @@ fun ProfileScreen(
         } }
         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Preferences", fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // FlowRow instead of Row: the three theme chips clip on narrow screens / large
+            // font scale when forced onto a single line.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilterChip(selected = lang == "fa", onClick = { vm.setLanguage("fa") }, label = { Text("فارسی") })
                 FilterChip(selected = lang == "en", onClick = { vm.setLanguage("en") }, label = { Text("English") })
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilterChip(selected = theme == "system", onClick = { vm.setThemeMode("system") }, label = { Text("System") })
                 FilterChip(selected = theme == "light", onClick = { vm.setThemeMode("light") }, label = { Text("Light") })
                 FilterChip(selected = theme == "dark", onClick = { vm.setThemeMode("dark") }, label = { Text("Dark") })

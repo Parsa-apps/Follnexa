@@ -1,15 +1,37 @@
 name: Android
 
+# Builds the Follnexa debug APK in GitHub Actions (never locally) with the real
+# backend URL baked into BuildConfig.API_BASE_URL at build time.
+#
+# Backend base URL resolution order (first non-empty value wins):
+#   1. workflow_dispatch input  `api_base_url`
+#   2. repository variable      FOLLNEXA_API_BASE_URL
+#   3. repository secret        FOLLNEXA_API_BASE_URL
+#
+# If none is provided the job fails on purpose. It must never silently fall back
+# to the Gradle default http://10.0.2.2:3000, which is only reachable from an
+# Android emulator and is the confirmed cause of login failures on real phones.
+
 on:
   push:
-    branches: [main]
-  pull_request:
-  workflow_dispatch:
-    # Allows manual trigger from GitHub UI or API on any branch
-    # e.g.: gh workflow run android.yml --ref feature/world-class-upgrade
     branches:
       - main
-      - '**'
+      - feature/world-class-upgrade
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Backend base URL baked into the debug APK, e.g. https://api.example.com (no trailing slash needed). http:// is accepted only for localhost, 127.0.0.1 and 10.0.2.2.'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   debug-apk:
@@ -19,44 +41,212 @@ jobs:
     env:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       ANDROID_HOME: /usr/local/lib/android/sdk
-      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+      # Candidate sources for the backend URL. Empty when not configured.
+      INPUT_API_BASE_URL: ${{ inputs.api_base_url }}
+      VAR_API_BASE_URL: ${{ vars.FOLLNEXA_API_BASE_URL }}
+      SECRET_API_BASE_URL: ${{ secrets.FOLLNEXA_API_BASE_URL }}
+    outputs:
+      apk_name: ${{ steps.checksum.outputs.apk_name }}
+      apk_sha256: ${{ steps.checksum.outputs.apk_sha256 }}
+      api_base_url_source: ${{ steps.api_base_url.outputs.source }}
     steps:
       - uses: actions/checkout@v4
+
+      # Fail fast, before any heavy toolchain setup, if no backend URL exists.
+      # The resolved value is masked immediately and never echoed.
+      - name: Resolve API base URL
+        id: api_base_url
+        run: |
+          set -euo pipefail
+
+          base=""
+          source=""
+
+          if [ -n "${INPUT_API_BASE_URL:-}" ]; then
+            base="$INPUT_API_BASE_URL"
+            source="workflow_dispatch input 'api_base_url'"
+          elif [ -n "${VAR_API_BASE_URL:-}" ]; then
+            base="$VAR_API_BASE_URL"
+            source="repository variable FOLLNEXA_API_BASE_URL"
+          elif [ -n "${SECRET_API_BASE_URL:-}" ]; then
+            base="$SECRET_API_BASE_URL"
+            source="repository secret FOLLNEXA_API_BASE_URL"
+          fi
+
+          if [ -z "$base" ]; then
+            echo "::error title=API base URL missing::No api_base_url input, repository variable FOLLNEXA_API_BASE_URL or secret FOLLNEXA_API_BASE_URL was provided. Refusing to build an APK that would silently use the emulator default http://10.0.2.2:3000."
+            exit 1
+          fi
+
+          # Normalise: trim surrounding whitespace, drop trailing slashes.
+          base="$(printf '%s' "$base" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          while [ "${base%/}" != "$base" ]; do base="${base%/}"; done
+
+          if [ -z "$base" ]; then
+            echo "::error title=Invalid API base URL::The provided value is empty after trimming."
+            exit 1
+          fi
+
+          # Reject characters that would corrupt the Gradle property, the Kotlin
+          # string literal in buildConfigField, or $GITHUB_ENV/$GITHUB_OUTPUT.
+          # This runs BEFORE ::add-mask:: so a value containing a newline can
+          # never be printed, and therefore never inject a workflow command.
+          case "$base" in
+            *[[:space:]]*|*\"*|*\'*|*\\*|*'$'*|*'`'*)
+              echo "::error title=Invalid API base URL::The provided value contains whitespace, a newline or one of \" ' \\ \$ \` which are unsafe in a Gradle property or Kotlin string literal."
+              exit 1
+              ;;
+          esac
+
+          # Only validated, single-line values reach the log masker.
+          echo "::add-mask::$base"
+
+          if [[ "$base" =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[^[:space:]]*)?$ ]]; then
+            scheme="https"
+          elif [[ "$base" =~ ^http://(localhost|127\.0\.0\.1|10\.0\.2\.2)(:[0-9]{1,5})?(/[^[:space:]]*)?$ ]]; then
+            scheme="http (local development host only)"
+            echo "::warning title=Cleartext base URL::Building with an http:// base URL for a local development host. This APK can only talk to a backend running on the same machine/emulator."
+          else
+            echo "::error title=Invalid API base URL::The value must be an absolute lowercase https:// URL with a hostname (optionally a port and path), for example https://api.example.com. http:// is accepted only for localhost, 127.0.0.1 or 10.0.2.2. Credentials inside the URL are rejected."
+            exit 1
+          fi
+
+          echo "API base URL source: $source"
+          echo "API base URL scheme: $scheme"
+          echo "Resolved value is masked; it is never printed."
+
+          {
+            echo "API_BASE_URL=$base"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "api_base_url=$base"
+            echo "source=$source"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
           architecture: x64
-      - name: Accept SDK licenses
-        run: |
-          yes | ${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || echo "Licenses already accepted or sdkmanager not found"
+
       - name: Verify preinstalled SDK
         run: |
+          set -euo pipefail
           echo "SDK exists: $([ -d "$ANDROID_SDK_ROOT" ] && echo YES || echo NO)"
           echo "cmdline-tools: $([ -d "$ANDROID_SDK_ROOT/cmdline-tools" ] && echo YES || echo NO)"
           echo "platform-tools: $([ -d "$ANDROID_SDK_ROOT/platform-tools" ] && echo YES || echo NO)"
           echo "build-tools: $([ -d "$ANDROID_SDK_ROOT/build-tools" ] && echo YES || echo NO)"
-          ls "$ANDROID_SDK_ROOT/platform-tools/" 2>/dev/null
-          ls "$ANDROID_SDK_ROOT/build-tools/" 2>/dev/null
-      - name: Install SDK components
+
+      - name: Accept SDK licenses
         run: |
-          if [ -d "$ANDROID_SDK_ROOT/cmdline-tools" ]; then
-            ANDROID_CMDLINES=$(ls -d $ANDROID_SDK_ROOT/cmdline-tools/*/ 2>/dev/null | head -1)
-            if [ -n "$ANDROID_CMDLINES" ]; then
-              $ANDROID_CMDLINES/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" 2>&1 | tail -5
-            fi
+          set -euo pipefail
+          sdkmanager="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$sdkmanager" ]; then
+            echo "::error title=Android SDK missing::sdkmanager not found at $sdkmanager"
+            exit 1
           fi
+          yes | "$sdkmanager" --licenses > /dev/null 2>&1 || true
+
+      - name: Install pinned Android SDK components
+        run: |
+          set -euo pipefail
+          sdkmanager="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
       - uses: gradle/actions/setup-gradle@v4
+
       - name: Make gradlew executable
         run: chmod +x apps/android/gradlew
+
+      # The URL is passed as a Gradle property so app/build.gradle.kts writes it
+      # into BuildConfig.API_BASE_URL. The step log shows the unexpanded
+      # variable, and the value is also registered with ::add-mask::.
       - name: Assemble debug APK
         working-directory: apps/android
-        run: ./gradlew :app:assembleDebug --no-daemon -Dorg.gradle.jvmargs="-Xmx2048m" --stacktrace
+        run: |
+          set -euo pipefail
+          ./gradlew :app:assembleDebug \
+            --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx2048m" \
+            -PapiBaseUrl="$API_BASE_URL" \
+            --stacktrace
+
+      # Proves the value actually reached the generated BuildConfig instead of
+      # the emulator default. Never prints the value.
+      - name: Verify API base URL compiled into BuildConfig
+        working-directory: apps/android
+        run: |
+          set -euo pipefail
+          f="app/build/generated/source/buildConfig/debug/com/follnexa/app/BuildConfig.java"
+          if [ ! -f "$f" ]; then
+            f="$(find app/build/generated/source/buildConfig -name BuildConfig.java -path '*com/follnexa/app*' 2>/dev/null | head -n 1 || true)"
+          fi
+          if [ -z "${f:-}" ] || [ ! -f "$f" ]; then
+            echo "::error title=BuildConfig missing::Generated BuildConfig.java was not found under app/build/generated/source/buildConfig; cannot prove the APK carries the requested backend URL."
+            exit 1
+          fi
+          if grep -qF "\"$API_BASE_URL/\"" "$f"; then
+            echo "BuildConfig.API_BASE_URL matches the resolved base URL (value redacted)."
+          else
+            echo "::error title=API base URL mismatch::BuildConfig.API_BASE_URL does not match the resolved base URL. The APK would fall back to the emulator default http://10.0.2.2:3000."
+            exit 1
+          fi
+
+      - name: Compute SHA-256 checksum
+        id: checksum
+        working-directory: apps/android/app/build/outputs/apk/debug
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "::error title=No APK::The assemble step produced no debug APK."
+            exit 1
+          fi
+          apk="${apks[0]}"
+          sha256sum "$apk" > SHA256SUMS.txt
+          sha="$(cut -d' ' -f1 SHA256SUMS.txt)"
+          apk_dir="$(pwd)"
+
+          echo "APK: $apk"
+          echo "APK path: ${apk_dir}/${apk}"
+          echo "Checksum file: ${apk_dir}/SHA256SUMS.txt"
+          echo "SHA-256: $sha"
+
+          {
+            echo "apk_name=$apk"
+            echo "apk_sha256=$sha"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Android debug APK"
+            echo ""
+            echo "| field | value |"
+            echo "| --- | --- |"
+            echo "| APK | \`$apk\` |"
+            echo "| SHA-256 | \`$sha\` |"
+            echo "| API base URL source | ${{ steps.api_base_url.outputs.source }} |"
+            echo "| Commit | \`${{ github.sha }}\` |"
+            echo ""
+            echo "Artifacts: \`follnexa-debug-apk\` (APK + \`SHA256SUMS.txt\`) and \`follnexa-debug-apk-sha256\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: follnexa-debug-apk
-          path: apps/android/app/build/outputs/apk/debug/*.apk
+          path: |
+            apps/android/app/build/outputs/apk/debug/*.apk
+            apps/android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: follnexa-debug-apk-sha256
+          path: apps/android/app/build/outputs/apk/debug/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30

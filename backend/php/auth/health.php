@@ -1,22 +1,28 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 applyCors();
 enforceHttps();
+requireMethod('GET');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
-    apiError(405, 'method_not_allowed', 'Use GET.');
+$users = 0;
+$migrations = 0;
+$database = 'down';
+
+try {
+    $users = (int) dbValue('SELECT COUNT(*) FROM users');
+    $migrations = (int) dbValue('SELECT COUNT(*) FROM schema_migrations');
+    $database = 'mariadb';
+} catch (Throwable $e) {
+    apiError(503, 'database_unavailable', 'The database is not ready.');
     exit;
 }
 
-$userCount = $db->query('SELECT COUNT(*) AS c FROM users')->fetch()['c'] ?? 0;
-$migrationCount = $db->query('SELECT COUNT(*) AS c FROM schema_migrations')->fetch()['c'] ?? 0;
-
 apiOk([
-    'status' => 'ok',
-    'database' => 'mariadb',
-    'users' => (int) $userCount,
-    'migrations' => (int) $migrationCount,
-    'time' => nowIso(),
+    'status'     => 'ok',
+    'database'   => $database,
+    'users'      => $users,
+    'migrations' => $migrations,
+    'time'       => nowIso(),
 ]);

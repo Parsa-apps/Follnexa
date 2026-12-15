@@ -32,7 +32,11 @@ sealed class Dest(val route: String, val label: String, val icon: ImageVector) {
 private val bottomDests = listOf(Dest.Dashboard, Dest.Marketplace, Dest.Campaigns, Dest.Notifications, Dest.Profile)
 
 @Composable
-fun FollnexaRoot(container: AppContainer) {
+fun FollnexaRoot(
+    container: AppContainer,
+    initialResetToken: String? = null,
+    onResetHandled: () -> Unit = {},
+) {
     val vm: AppViewModel = viewModel(factory = AppViewModel.factory(container))
     val boot by vm.bootstrapping.collectAsState()
     val user by vm.user.collectAsState()
@@ -46,6 +50,12 @@ fun FollnexaRoot(container: AppContainer) {
 
     val nav = rememberNavController()
     if (user == null) {
+        LaunchedEffect(initialResetToken) {
+            if (!initialResetToken.isNullOrBlank()) {
+                nav.navigate("reset-password/$initialResetToken") { launchSingleTop = true }
+                onResetHandled()
+            }
+        }
         NavHost(navController = nav, startDestination = if (onboardingDone) "login" else "onboarding") {
             composable("onboarding") { OnboardingScreen(onDone = { vm.completeOnboarding(); nav.navigate("login") { popUpTo("onboarding") { inclusive = true } } }) }
             composable("login") {

@@ -16,7 +16,12 @@ fun OnboardingScreen(onDone: () -> Unit) {
         "Build lasting momentum" to "Track orders, campaigns, referrals and rewards in one bilingual workspace."
     )
     var i by remember { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.SpaceBetween) {
+    // safeDrawingPadding(): onboarding runs outside the main Scaffold on an edge-to-edge
+    // activity, so the title and the Skip/Next row must stay clear of the system bars.
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
         Spacer(Modifier.height(24.dp))
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
             Text(pages[i].first, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)

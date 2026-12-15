@@ -11,6 +11,7 @@ import com.follnexa.app.data.AppContainer
 import com.follnexa.app.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit) {
     val user by vm.user.collectAsState()
@@ -20,13 +21,20 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
     var bio by remember(user?.bio) { mutableStateOf(user?.bio ?: "") }
     var city by remember(user?.city) { mutableStateOf(user?.city ?: "") }
     var message by remember { mutableStateOf<String?>(null) }
+    var messageIsError by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             TextButton(onClick = onBack) { Text("Back") }
             Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold)
-            if (message != null) Text(message ?: "", color = MaterialTheme.colorScheme.primary)
+            // A server failure must not be painted in the success colour.
+            if (message != null) {
+                Text(
+                    text = message ?: "",
+                    color = if (messageIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         item {
             Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -38,8 +46,8 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
                     scope.launch {
                         container.repository.updateProfile(com.follnexa.app.data.model.ProfileUpdateRequest(name = name, bio = bio, city = city))
                             .fold(
-                                onSuccess = { message = "Profile updated"; vm.refreshUser() },
-                                onFailure = { message = it.message }
+                                onSuccess = { message = "Profile updated"; messageIsError = false; vm.refreshUser() },
+                                onFailure = { message = it.message; messageIsError = true }
                             )
                     }
                 }) { Text("Save profile") }
@@ -48,11 +56,19 @@ fun SettingsScreen(container: AppContainer, vm: AppViewModel, onBack: () -> Unit
         item {
             Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Preferences", fontWeight = FontWeight.Bold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // FlowRow: three chips on one Row overflow (and clip) at large font scale on
+                // a 320dp-wide phone. Wrapping keeps every label readable.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     FilterChip(selected = language == "en", onClick = { vm.setLanguage("en") }, label = { Text("English") })
                     FilterChip(selected = language == "fa", onClick = { vm.setLanguage("fa") }, label = { Text("فارسی") })
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     FilterChip(selected = theme == "system", onClick = { vm.setThemeMode("system") }, label = { Text("System") })
                     FilterChip(selected = theme == "light", onClick = { vm.setThemeMode("light") }, label = { Text("Light") })
                     FilterChip(selected = theme == "dark", onClick = { vm.setThemeMode("dark") }, label = { Text("Dark") })

@@ -6,9 +6,6 @@ declare(strict_types=1);
  * identifiers (emails, IPs) are never stored in the rate-limit table.
  */
 
-use function hash;
-use function floor;
-
 function fingerprint(string $value): string
 {
     return substr(hash('sha256', $value), 0, 24);
@@ -21,6 +18,8 @@ function consumeRateLimit(
     int $limit,
     int $windowSeconds
 ): array {
+    $windowSeconds = max(1, $windowSeconds);
+    $limit = max(1, $limit);
     $windowStart = (int) floor(time() / $windowSeconds) * $windowSeconds;
     $key = $scope . ':' . fingerprint($identifier);
 
@@ -29,20 +28,19 @@ function consumeRateLimit(
          ON DUPLICATE KEY UPDATE `count` = `count` + 1'
     )->execute([$key, $windowStart]);
 
-    $row = $db->prepare('SELECT `count` FROM rate_limits WHERE `key` = ? AND window_start = ?')
-        ->execute([$key, $windowStart])
-        ->fetch();
+    $stmt = $db->prepare('SELECT `count` FROM rate_limits WHERE `key` = ? AND window_start = ? LIMIT 1');
+    $stmt->execute([$key, $windowStart]);
+    $row = $stmt->fetch();
     $count = $row === false || $row === null ? 1 : (int) $row['count'];
 
     if ($count > $limit) {
-        http_response_code(429);
         apiError(429, 'rate_limited', 'Too many attempts. Please wait and try again.', [
-            'retryAfter' => (string) ($windowStart + $windowSeconds - time()),
+            'retryAfter' => (string) max(0, $windowStart + $windowSeconds - time()),
         ]);
         exit;
     }
 
-    // Occasional cleanup of old windows.
+    // Occasional cleanup of expired windows (1% of calls).
     if (mt_rand(1, 100) <= 1) {
         $db->prepare('DELETE FROM rate_limits WHERE window_start < ?')
             ->execute([$windowStart - $windowSeconds * 4]);

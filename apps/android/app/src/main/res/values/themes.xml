@@ -1,20 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Follnexa" parent="@android:style/Theme.Material.NoActionBar">
+    <!--
+      Light (default) variant. The dark counterpart lives in values-night/themes.xml and must
+      stay structurally identical — any item added here has to be added there too.
+
+      Why the system-bar icon flags are explicit: MainActivity uses enableEdgeToEdge(), so the
+      window is transparent and the icons are drawn directly over the Compose surface. With a
+      light window background the icons must be dark, otherwise they vanish (white on #F8FAFC
+      is 1.05:1). values/themes.xml = dark icons, values-night/themes.xml = light icons.
+    -->
+
+    <style name="Theme.Follnexa" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">@color/app_background</item>
         <item name="android:colorAccent">@color/brand_emerald</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <!-- Light surfaces -> dark system-bar icons. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 
     <style name="Theme.Follnexa.Splash" parent="Theme.Follnexa">
         <item name="android:windowBackground">@drawable/splash_background</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <!-- The splash surface is @color/splash_background (#F1F5F9 in this variant), not
+             @color/app_background, so the flags are restated to keep the two in sync. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:navigationBarColor">@color/splash_background</item>
     </style>
 </resources>

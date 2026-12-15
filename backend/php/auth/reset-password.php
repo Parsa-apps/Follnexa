@@ -1,48 +1,45 @@
 <?php
 declare(strict_types=1);
 
-require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../config.php';
 applyCors();
 enforceHttps();
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    apiError(405, 'method_not_allowed', 'Use POST.');
-    exit;
-}
+requireMethod('POST');
 
 $body = jsonBody();
 $token = trim((string) ($body['token'] ?? ''));
 $password = (string) ($body['password'] ?? '');
 
 if ($token === '') {
-    apiError(400, 'token_required', 'Reset token is required.');
+    apiError(400, 'validation_error', 'Reset token is required.', ['field' => 'token']);
     exit;
 }
-if ($password === '' || mb_strlen($password) < 8) {
-    apiError(400, 'password_short', 'Password must be at least 8 characters.');
+if (mb_strlen($password) < 8) {
+    apiError(400, 'validation_error', 'Password must be at least 8 characters.', ['field' => 'password']);
     exit;
 }
-if (!preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-    apiError(400, 'password_weak', 'Password must contain at least one letter and one number.');
+if (preg_match('/[A-Za-z]/', $password) !== 1 || preg_match('/[0-9]/', $password) !== 1) {
+    apiError(400, 'validation_error', 'Password must contain at least one letter and one number.', ['field' => 'password']);
     exit;
 }
 
-$row = $db->prepare(
-    'SELECT id FROM users
-     WHERE password_reset_token = ? AND password_reset_expires > ? LIMIT 1'
-)->execute([sha256Hex($token), nowIso()])->fetch();
-
-if ($row === false || $row === null) {
+$row = dbOne(
+    'SELECT id FROM users WHERE password_reset_token = ? AND password_reset_expires > ? LIMIT 1',
+    [sha256Hex($token), nowIso()]
+);
+if ($row === null) {
     apiError(400, 'invalid_token', 'This reset link is invalid or has expired.');
     exit;
 }
 
 $userId = (string) $row['id'];
-$db->prepare(
-    'UPDATE users SET password_hash = ?, password_reset_token = NULL, password_reset_expires = NULL, updated_at = ? WHERE id = ?'
-)->execute([hashPassword($password), nowIso(), $userId]);
+dbExec(
+    'UPDATE users SET password_hash = ?, password_reset_token = NULL, password_reset_expires = NULL, updated_at = ? WHERE id = ?',
+    [hashPassword($password), nowIso(), $userId]
+);
 
-// Invalidate all sessions except none — user must sign in again with the new password.
+// Force a fresh sign-in everywhere after a reset.
 revokeAllSessions($db, $userId);
+notify($userId, 'account', 'Password reset', 'Your password was reset. If this was not you, contact support immediately.');
 
-apiOk(['reset' => true]);
+apiOk([]);

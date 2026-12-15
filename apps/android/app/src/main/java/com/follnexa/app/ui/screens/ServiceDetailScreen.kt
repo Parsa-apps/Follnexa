@@ -24,6 +24,7 @@ fun ServiceDetailScreen(container: AppContainer, serviceId: String, onBack: () -
     var brief by remember { mutableStateOf("") }
     var ordering by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
+    var msgIsError by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(serviceId) {
@@ -44,13 +45,19 @@ fun ServiceDetailScreen(container: AppContainer, serviceId: String, onBack: () -
                     Text(s.description)
                     Text("${s.pricePoints} points · ${s.deliveryDays} days delivery", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(brief, { brief = it }, label = { Text("Project brief") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-                    if (msg != null) Text(text = msg ?: "", color = MaterialTheme.colorScheme.primary)
+                    // Success and failure must not share the same colour role.
+                    if (msg != null) {
+                        Text(
+                            text = msg ?: "",
+                            color = if (msgIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     Button(onClick = {
                         ordering = true; msg = null
                         scope.launch {
                             container.repository.createOrder(serviceId, brief).fold(
-                                onSuccess = { msg = "Order created successfully." },
-                                onFailure = { msg = it.message ?: "Order failed" }
+                                onSuccess = { msg = "Order created successfully."; msgIsError = false },
+                                onFailure = { msg = it.message ?: "Order failed"; msgIsError = true }
                             )
                             ordering = false
                         }

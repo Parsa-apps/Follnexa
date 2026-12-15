@@ -49,7 +49,13 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
     val passErr = validatePassword(password)
     val validationError: Int? = if (emailErr != null) emailErr else if (passErr != null) passErr else null
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+    // safeDrawingPadding(): the auth flow renders outside the main Scaffold, and the activity
+    // is edge-to-edge, so without it the headline slides under the status-bar icons and the
+    // last button under the gesture bar.
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("Welcome back", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text("Sign in to Follnexa", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -117,7 +123,13 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
     else if (passErr != null) passErr
     else null
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+    // safeDrawingPadding(): the auth flow renders outside the main Scaffold, and the activity
+    // is edge-to-edge, so without it the headline slides under the status-bar icons and the
+    // last button under the gesture bar.
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("Create your account", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
         OutlinedTextField(
@@ -182,7 +194,13 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
     val emailErr = validateEmail(email)
     val validationError: Int? = if (emailErr != null) emailErr else null
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+    // safeDrawingPadding(): the auth flow renders outside the main Scaffold, and the activity
+    // is edge-to-edge, so without it the headline slides under the status-bar icons and the
+    // last button under the gesture bar.
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("Forgot password", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text("Enter your email and we will send a reset link.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -234,7 +252,13 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
     val passErr = validatePassword(password)
     val validationError: Int? = if (passErr != null) passErr else null
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+    // safeDrawingPadding(): the auth flow renders outside the main Scaffold, and the activity
+    // is edge-to-edge, so without it the headline slides under the status-bar icons and the
+    // last button under the gesture bar.
+    Column(
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("Reset password", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text("Choose a new password for your account.", color = MaterialTheme.colorScheme.onSurfaceVariant)
