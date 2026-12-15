@@ -376,4 +376,8 @@
     <string name="creators_no_bio">No bio added yet.</string>
     <string name="creators_results">%1$d creators</string>
     <string name="creators_categories">Categories</string>
+    <!-- Dashboard upgrade -->
+    <string name="upgrade_studio">Content Studio</string>
+    <string name="upgrade_services_empty">Your next project starts here</string>
+    <string name="upgrade_services_empty_hint">There are no published services to recommend yet. Explore creator profiles or plan your content in Studio.</string>
 </resources>

@@ -54,6 +54,9 @@ suspend fun <T> apiCall(
             val error = envelope.error ?: ApiError()
             Result.failure(ApiException(error.code, error.message, error.details))
         }
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        // Preserve structured cancellation when a search or screen changes.
+        throw cancelled
     } catch (http: HttpException) {
         if (http.code() == 401) tokenStore?.clear()
         Result.failure(parseHttpException(http))

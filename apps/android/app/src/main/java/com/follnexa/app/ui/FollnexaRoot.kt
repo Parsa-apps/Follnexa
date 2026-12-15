@@ -10,6 +10,8 @@ import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.follnexa.app.R
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -85,9 +87,22 @@ fun FollnexaRoot(
             NavigationBar {
                 val entry by nav.currentBackStackEntryAsState()
                 val current = entry?.destination?.route
+                val selectedRoute = when {
+                    current?.startsWith("service/") == true -> Dest.Marketplace.route
+                    current in listOf("points", "referrals", "studio", "creators", "settings") -> Dest.Profile.route
+                    current == "orders" -> Dest.Dashboard.route
+                    else -> current
+                }
                 bottomDests.forEach { d ->
+                    val label = stringResource(when (d) {
+                        Dest.Dashboard -> R.string.nav_dashboard
+                        Dest.Marketplace -> R.string.nav_marketplace
+                        Dest.Campaigns -> R.string.nav_campaigns
+                        Dest.Notifications -> R.string.nav_notifications
+                        Dest.Profile -> R.string.nav_profile
+                    })
                     NavigationBarItem(
-                        selected = current == d.route,
+                        selected = selectedRoute == d.route,
                         onClick = {
                             nav.navigate(d.route) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -98,18 +113,30 @@ fun FollnexaRoot(
                         icon = {
                             if (d == Dest.Notifications && unread > 0) {
                                 BadgedBox(badge = { Badge { Text(unread.coerceAtMost(99).toString()) } }) {
-                                    Icon(d.icon, contentDescription = d.label)
+                                    Icon(d.icon, contentDescription = label)
                                 }
-                            } else Icon(d.icon, contentDescription = d.label)
+                            } else Icon(d.icon, contentDescription = label)
                         },
-                        label = { Text(d.label) }
+                        label = { Text(label, maxLines = 1) },
+                        alwaysShowLabel = selectedRoute == d.route
                     )
                 }
             }
         }
     ) { padding ->
         NavHost(navController = nav, startDestination = Dest.Dashboard.route, modifier = Modifier.padding(padding)) {
-            composable(Dest.Dashboard.route) { DashboardScreen(container = container, onOpenMarketplace = { nav.navigate(Dest.Marketplace.route) }, onOpenOrders = { nav.navigate("orders") }) }
+            composable(Dest.Dashboard.route) {
+                DashboardScreen(
+                    container = container,
+                    onOpenMarketplace = { nav.navigate(Dest.Marketplace.route) },
+                    onOpenOrders = { nav.navigate("orders") },
+                    onOpenPoints = { nav.navigate("points") },
+                    onOpenStudio = { nav.navigate("studio") },
+                    onOpenReferrals = { nav.navigate("referrals") },
+                    onOpenCreators = { nav.navigate("creators") },
+                    onOpenService = { nav.navigate("service/$it") },
+                )
+            }
             composable(Dest.Marketplace.route) { MarketplaceScreen(container = container, onOpenService = { nav.navigate("service/$it") }) }
             composable(Dest.Campaigns.route) { CampaignsScreen(container = container) }
             composable(Dest.Notifications.route) { NotificationsScreen(container = container) }
