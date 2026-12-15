@@ -1,15 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createDatabase } from "../src/server/db";
 import type { DatabaseSync } from "node:sqlite";
-import { loginUser, registerUser } from "../src/server/auth";
+import { createDatabase } from "../src/server/db";
+import { loginSchema } from "@follnexa/core";
+import { loginUser, registerUser } from "../src/server/services/auth";
+import { consumeRateLimit } from "../src/server/rate-limit";
+import { ApiError } from "../src/server/http";
 
 /**
  * Web API error-state tests for authentication and registration.
  *
- * These tests mock the database layer via `createDatabase(":memory:")` and
- * exercise the `loginUser` / `registerUser` service handlers.
+ * These tests exercise the REAL server handlers:
+ *   - `loginUser` / `registerUser` throw `ApiError` on business failures
+ *   - `consumeRateLimit` throws `ApiError(429, "rate_limited")` over the limit
+ *   - `loginSchema` (Zod) rejects malformed/empty input
  *
- * CI run: `npm run test:web` (vitest)
+ * No mocks, no stubs, no fabricated result shapes.
  */
 
 let db: DatabaseSync | undefined;
@@ -19,73 +24,77 @@ afterEach(() => {
   db = undefined;
 });
 
+function expectApiError(error: unknown, status: number, code: string) {
+  expect(error).toBeInstanceOf(ApiError);
+  const apiError = error as ApiError;
+  expect(apiError.status).toBe(status);
+  expect(apiError.code).toBe(code);
+}
+
+const meta = { ip: "127.0.0.1", userAgent: "FollnexaTest/1.0" };
+const credentials = {
+  name: "Test User",
+  email: "test@example.test",
+  password: "password123",
+};
+
 describe("Auth API Error States", () => {
-  it("returns 401 invalid_credentials for wrong password", () => {
+  it("throws 401 invalid_credentials for wrong password", async () => {
     db = createDatabase(":memory:");
-    const result = loginUser(db!, {
-      email: "test@example.test",
-      password: "wrong-password",
-    });
-    expect(result.ok).toBe(false);
-    expect((result as any).error).toBe("invalid_credentials");
-  });
+    await registerUser(db, credentials, meta);
 
-  it("returns 409 email_taken for duplicate registration", () => {
-    db = createDatabase(":memory:");
-    // First register
-    const first = registerUser(db!, {
-      name: "Test User",
-      email: "test@example.test",
-      password: "password123",
-    });
-    expect(first.ok).toBe(true);
-
-    // Try registering same email again
-    const second = registerUser(db!, {
-      name: "Another User",
-      email: "test@example.test",
-      password: "password123",
-    });
-    expect(second.ok).toBe(false);
-    expect((second as any).error).toBe("email_taken");
-  });
-
-  it("returns 429 rate_limited after exceeding login limit", () => {
-    db = createDatabase(":memory:");
-    // Exhaust the login rate limit (8 per 15m per email)
-    for (let i = 0; i < 8; i++) {
-      const result = loginUser(db!, {
-        email: "rate@example.test",
-        password: "password123",
-      });
-      if (!result.ok) break;
+    try {
+      await loginUser(db, { email: credentials.email, password: "wrong-password" }, meta);
+      throw new Error("expected login to fail");
+    } catch (error) {
+      expectApiError(error, 401, "invalid_credentials");
     }
-    // 9th attempt should be rate limited
-    const result = loginUser(db!, {
-      email: "rate@example.test",
-      password: "password123",
-    });
-    expect(result.ok).toBe(false);
-    expect((result as any).error).toBe("rate_limited");
   });
 
-  it("returns 400 invalid_email for malformed email format", () => {
+  it("throws 409 email_taken for duplicate registration", async () => {
     db = createDatabase(":memory:");
-    const result = loginUser(db!, {
-      email: "not-an-email",
-      password: "password123",
-    });
-    expect(result.ok).toBe(false);
-    expect((result as any).error).toBe("invalid_email");
+    const first = await registerUser(db, credentials, meta);
+    expect(first.user.email).toBe(credentials.email);
+
+    try {
+      await registerUser(db, { ...credentials, name: "Another User" }, meta);
+      throw new Error("expected registration to fail");
+    } catch (error) {
+      expectApiError(error, 409, "email_taken");
+    }
   });
 
-  it("returns 400 empty_email when email field is empty", () => {
+  it("throws 429 rate_limited after exceeding the per-email login limit", () => {
     db = createDatabase(":memory:");
-    const result = loginUser(db!, {
-      email: "",
-      password: "password123",
-    });
-    expect(result.ok).toBe(false);
-    expect((result as any).error).toBe("empty_email");
+    const email = "rate@example.test";
+
+    for (let i = 0; i < 8; i++) {
+      const result = consumeRateLimit(db, "login:email", email, 8, 900);
+      expect(result.remaining).toBeGreaterThanOrEqual(0);
+    }
+
+    // The 9th attempt within the same window crosses the limit of 8.
+    try {
+      consumeRateLimit(db, "login:email", email, 8, 900);
+      throw new Error("expected rate limit to trigger");
+    } catch (error) {
+      expectApiError(error, 429, "rate_limited");
+    }
+  });
+
+  it("rejects malformed email in the login schema", () => {
+    const result = loginSchema.safeParse({ email: "not-an-email", password: "password123" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path.join(".") === "email")).toBe(true);
+    }
+  });
+
+  it("rejects empty email in the login schema", () => {
+    const result = loginSchema.safeParse({ email: "", password: "password123" });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((issue) => issue.path.join(".") === "email")).toBe(true);
+    }
   });
 });

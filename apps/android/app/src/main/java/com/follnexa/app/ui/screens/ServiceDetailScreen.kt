@@ -34,16 +34,17 @@ fun ServiceDetailScreen(container: AppContainer, serviceId: String, onBack: () -
     Scaffold(topBar = { TopAppBar(title = { Text("Service") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } }) }) { pad ->
         when {
             loading -> Box(Modifier.padding(pad)) { FollnexaLoading() }
-            error != null -> Text(error!!, Modifier.padding(pad).padding(16.dp), color = MaterialTheme.colorScheme.error)
+            error != null -> Text(text = error ?: "", modifier = Modifier.padding(pad).padding(16.dp), color = MaterialTheme.colorScheme.error)
             data != null -> {
-                val s = data!!.service
+                data?.let { d ->
+                    val s = d.service
                 Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(s.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("by ${s.sellerName}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(s.description)
                     Text("${s.pricePoints} points · ${s.deliveryDays} days delivery", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
                     OutlinedTextField(brief, { brief = it }, label = { Text("Project brief") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
-                    if (msg != null) Text(msg!!, color = MaterialTheme.colorScheme.primary)
+                    if (msg != null) Text(text = msg ?: "", color = MaterialTheme.colorScheme.primary)
                     Button(onClick = {
                         ordering = true; msg = null
                         scope.launch {
@@ -54,6 +55,7 @@ fun ServiceDetailScreen(container: AppContainer, serviceId: String, onBack: () -
                             ordering = false
                         }
                     }, enabled = !ordering && brief.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text(if (ordering) "Processing..." else "Pay with points") }
+                }
                 }
             }
         }
