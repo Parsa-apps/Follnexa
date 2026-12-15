@@ -1,5 +1,8 @@
 package com.follnexa.app.ui.common
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import com.follnexa.app.R
 import com.follnexa.app.data.api.ApiException
 import java.io.IOException
@@ -48,4 +51,28 @@ fun errorRes(code: String?): Int = when (code) {
     "handle_invalid" -> R.string.error_handle_invalid
     "generic" -> R.string.error_generic
     else -> R.string.error_generic
+}
+
+/**
+ * Pre-resolves every server error code to a localized String inside composable context.
+ *
+ * Retrofit `fold` callbacks and Button `onClick` lambdas are NOT composable contexts, so
+ * they cannot call `@Composable stringResource(...)`. Call this once in each screen body
+ * (it is `remember`ed) and look up the resolved message by code in non-composable callbacks.
+ */
+@Composable
+fun follnexaServerErrorMessages(): Map<String, String> = remember {
+    buildMap {
+        put("invalid_credentials", stringResource(R.string.error_invalid_credentials))
+        put("email_taken", stringResource(R.string.error_email_taken))
+        put("network_error", stringResource(R.string.error_network))
+        put("auth_required", stringResource(R.string.error_unauthorized))
+        put("forbidden", stringResource(R.string.error_forbidden))
+        put("not_found", stringResource(R.string.error_not_found))
+        put("rate_limited", stringResource(R.string.error_rate_limited))
+        put("insufficient_points", stringResource(R.string.error_insufficient_points))
+        put("suspended", stringResource(R.string.error_suspended))
+        put("session_expired", stringResource(R.string.error_session_expired))
+        put("generic", stringResource(R.string.error_generic))
+    }
 }

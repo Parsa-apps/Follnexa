@@ -13,7 +13,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import android.util.Patterns
 import com.follnexa.app.R
-import com.follnexa.app.ui.common.errorRes
+import com.follnexa.app.ui.common.follnexaServerErrorMessages
 import com.follnexa.app.ui.common.toErrorCode
 import com.follnexa.app.ui.viewmodel.AppViewModel
 
@@ -52,6 +52,9 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
     val validationError: String? = if (emailErr != null) stringResource(emailErr)
     else if (passErr != null) stringResource(passErr) else null
 
+    // Pre-resolved server error messages, usable from non-composable callbacks.
+    val serverMessages = follnexaServerErrorMessages()
+
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Welcome back", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
@@ -85,7 +88,7 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
                         onSuccess = { /* Login successful — FollnexaRoot switches to main shell via user state */ },
                         onFailure = { t ->
                             val code = t.toErrorCode()
-                            error = stringResource(errorRes(code))
+                            error = serverMessages[code] ?: serverMessages["generic"]
                         },
                     )
                 }
@@ -122,6 +125,9 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
     else if (emailErr != null) stringResource(emailErr)
     else if (passErr != null) stringResource(passErr)
     else null
+
+    // Pre-resolved server error messages, usable from non-composable callbacks.
+    val serverMessages = follnexaServerErrorMessages()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Create your account", style = MaterialTheme.typography.headlineMedium)
@@ -163,7 +169,8 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
                     r.fold(
                         onSuccess = { /* Registration successful — session active, FollnexaRoot switches shell */ },
                         onFailure = { t ->
-                            error = stringResource(errorRes(t.toErrorCode()))
+                            val code = t.toErrorCode()
+                            error = serverMessages[code] ?: serverMessages["generic"]
                         },
                     )
                 }
@@ -189,6 +196,9 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
     // only after the user taps Send reset link (see onClick).
     val emailErr = validateEmail(email)
     val validationError: String? = if (emailErr != null) stringResource(emailErr) else null
+
+    // Pre-resolved server error messages, usable from non-composable callbacks.
+    val serverMessages = follnexaServerErrorMessages()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Forgot password", style = MaterialTheme.typography.headlineMedium)
@@ -220,7 +230,10 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
                     loading = false
                     r.fold(
                         onSuccess = { sent = true },
-                        onFailure = { t -> error = stringResource(errorRes(t.toErrorCode())) },
+                        onFailure = { t ->
+                            val code = t.toErrorCode()
+                            error = serverMessages[code] ?: serverMessages["generic"]
+                        },
                     )
                 }
             },
@@ -241,6 +254,9 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
 
     val passErr = validatePassword(password)
     val validationError: String? = if (passErr != null) stringResource(passErr) else null
+
+    // Pre-resolved server error messages, usable from non-composable callbacks.
+    val serverMessages = follnexaServerErrorMessages()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Reset password", style = MaterialTheme.typography.headlineMedium)
@@ -279,7 +295,10 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
                     loading = false
                     r.fold(
                         onSuccess = { reset = true },
-                        onFailure = { t -> error = stringResource(errorRes(t.toErrorCode())) },
+                        onFailure = { t ->
+                            val code = t.toErrorCode()
+                            error = serverMessages[code] ?: serverMessages["generic"]
+                        },
                     )
                 }
             },
