@@ -1,11 +1,11 @@
 # FOLLNEXA — Release Report
 
-**Version**: 1.0.0  
-**Version Code**: 1  
+**Version**: 1.1.0  
+**Version Code**: 2  
 **Package**: com.follnexa.app  
 **Min SDK**: 26  
 **Target SDK**: 35  
-**Date**: 2026-12-14
+**Date**: 2026-12-15
 
 ## 1. Build Information
 

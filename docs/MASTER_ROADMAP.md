@@ -32,7 +32,7 @@
 | Android UI tests | Compose UI tests for key screens | parsa-qa | In progress |
 | Android instrumentation | Espresso tests | parsa-qa | Planned |
 | GitHub Actions fix | Diagnose android.yml build failure; harden CI/CD | parsa-devops | Done — `workflow_dispatch` works on feature branches; debug APK build succeeded |
-| Version bump | Update versionName/versionCode | parsa-devops | Planned — currently 1.0.0 / 1 |
+| Version bump | Update versionName/versionCode | parsa-devops | Done — 1.1.0 / versionCode 2 |
 | Feature branch | `feature/world-class-upgrade` | parsa-commander | Done |
 | Commit | Stage and commit all changes | parsa-commander | Done (commit `dd41874`) |
 | Push | Push to remote (ssh github-follnexa) | parsa-commander | Done — `14ec6e4 → dd41874` pushed |
