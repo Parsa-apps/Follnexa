@@ -43,7 +43,10 @@
 - Commander source checks: resource references PASS; all string XML parses PASS; 6 dashboard route declarations PASS; cancellation propagation ordering PASS; search debounce source check PASS. These are static checks, not runtime tests.
 - `git diff --check`: PASS.
 - Existing Persian resources are reused; new strings currently fall back to English. Full app language preference wiring remains a later task.
-- New CI build and on-device verification: pending. Do not claim these source changes compile until Actions succeeds.
+- Feature commit: `3983b85e7e94dbaf6194efa285285ce6d3b2e883`, pushed normally to `origin/feature/world-class-upgrade`.
+- Android Actions run: `49469724081`, observed `in_progress`; https://github.com/Parsa-apps/Follnexa/actions/runs/49469724081 . Artifact and build success are UNVERIFIED until completion.
+- Next action: inspect this run once complete using `gh run view 49469724081 --repo Parsa-apps/Follnexa`; if failure, examine failed logs and fix only evidenced compile/runtime defects. If success, record artifact URL and request on-device dashboard/marketplace regression.
+- On-device verification of version 1.2.0: pending. Do not claim these source changes compile until Actions succeeds.
 
 ## Later iterations (not implemented yet)
 
