@@ -111,10 +111,10 @@ private val FollnexaTypography = Typography(
     headlineMedium = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 28.sp),
     titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp),
     titleMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp),
-    bodyLarge = TextStyle(fontWeight = FontWeight.Regular, fontSize = 17.sp),
-    bodyMedium = TextStyle(fontWeight = FontWeight.Regular, fontSize = 15.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 17.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 15.sp),
     labelLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp),
-    labelMedium = TextStyle(fontWeight = FontWeight.Regular, fontSize = 14.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp),
 )
 
 @Composable

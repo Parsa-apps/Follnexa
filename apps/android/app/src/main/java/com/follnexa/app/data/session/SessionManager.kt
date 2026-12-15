@@ -4,6 +4,8 @@ import com.follnexa.app.data.api.FollnexaApi
 import com.follnexa.app.data.api.apiCall
 import com.follnexa.app.data.model.LoginRequest
 import com.follnexa.app.data.model.RegisterRequest
+import com.follnexa.app.data.model.ForgotPasswordRequest
+import com.follnexa.app.data.model.ResetPasswordRequest
 import com.follnexa.app.data.model.User
 import com.google.gson.JsonElement
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -113,8 +115,8 @@ class SessionManager(
     }
 
     suspend fun forgotPassword(email: String): Result<JsonElement> =
-        repository.forgotPassword(email)
+        apiCall(tokenStore) { api.forgotPassword(ForgotPasswordRequest(email)) }
 
     suspend fun resetPassword(token: String, password: String): Result<JsonElement> =
-        repository.resetPassword(token, password)
+        apiCall(tokenStore) { api.resetPassword(ResetPasswordRequest(token, password)) }
 }

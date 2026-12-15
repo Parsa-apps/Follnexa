@@ -14,23 +14,27 @@ import androidx.compose.ui.unit.dp
 import android.util.Patterns
 import com.follnexa.app.R
 import com.follnexa.app.ui.common.errorRes
+import com.follnexa.app.ui.common.toErrorCode
 import com.follnexa.app.ui.viewmodel.AppViewModel
 
 /**
  * Minimum client-side validation before a request reaches the server. Mirrors the server
  * schema so the user gets an instant, localized message instead of a round-trip failure.
+ *
+ * Returns the string resource id of the error message (resolved inside a composable
+ * context), or null when the input is valid.
  */
-private fun validateName(name: String): String? =
-    if (name.trim().isEmpty()) stringResource(R.string.error_name_required) else null
+private fun validateName(name: String): Int? =
+    if (name.trim().isEmpty()) R.string.error_name_required else null
 
-private fun validateEmail(email: String): String? = when {
-    email.trim().isEmpty() -> stringResource(R.string.error_email_required)
-    !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> stringResource(R.string.error_email_invalid)
+private fun validateEmail(email: String): Int? = when {
+    email.trim().isEmpty() -> R.string.error_email_required
+    !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> R.string.error_email_invalid
     else -> null
 }
 
-private fun validatePassword(password: String): String? =
-    if (password.length < 8) stringResource(R.string.password_short) else null
+private fun validatePassword(password: String): Int? =
+    if (password.length < 8) R.string.error_password_short else null
 
 @Composable
 fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -> Unit) {
@@ -64,8 +68,8 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
                 loading = true; error = null
                 val emailErr = validateEmail(email)
                 val passErr = validatePassword(password)
-                if (emailErr != null) { error = emailErr; loading = false; return@Button }
-                if (passErr != null) { error = passErr; loading = false; return@Button }
+                if (emailErr != null) { error = stringResource(emailErr); loading = false; return@Button }
+                if (passErr != null) { error = stringResource(passErr); loading = false; return@Button }
                 vm.login(email.trim(), password) { r ->
                     loading = false
                     r.fold(
@@ -134,9 +138,9 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
                 val nameErr = validateName(name)
                 val emailErr = validateEmail(email)
                 val passErr = validatePassword(password)
-                if (nameErr != null) { error = nameErr; loading = false; return@Button }
-                if (emailErr != null) { error = emailErr; loading = false; return@Button }
-                if (passErr != null) { error = passErr; loading = false; return@Button }
+                if (nameErr != null) { error = stringResource(nameErr); loading = false; return@Button }
+                if (emailErr != null) { error = stringResource(emailErr); loading = false; return@Button }
+                if (passErr != null) { error = stringResource(passErr); loading = false; return@Button }
                 vm.register(name.trim(), email.trim(), password, referral.trim().takeIf { it.isNotEmpty() }) { r ->
                     loading = false
                     r.fold(
@@ -187,7 +191,7 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
             onClick = {
                 loading = true; error = null
                 val emailErr = validateEmail(email)
-                if (emailErr != null) { error = emailErr; loading = false; return@Button }
+                if (emailErr != null) { error = stringResource(emailErr); loading = false; return@Button }
                 vm.forgotPassword(email.trim()) { r ->
                     loading = false
                     r.fold(
@@ -240,8 +244,8 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
             onClick = {
                 loading = true; error = null
                 val passErr = validatePassword(password)
-                if (passErr != null) { error = passErr; loading = false; return@Button }
-                if (password != confirm) { error = stringResource(R.string.password_mismatch); loading = false; return@Button }
+                if (passErr != null) { error = stringResource(passErr); loading = false; return@Button }
+                if (password != confirm) { error = stringResource(R.string.error_password_mismatch); loading = false; return@Button }
                 vm.resetPassword(token, password) { r ->
                     loading = false
                     r.fold(
