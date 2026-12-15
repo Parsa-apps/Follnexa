@@ -13,7 +13,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import android.util.Patterns
 import com.follnexa.app.R
-import com.follnexa.app.ui.common.follnexaServerErrorMessages
+import com.follnexa.app.ui.common.errorRes
 import com.follnexa.app.ui.common.toErrorCode
 import com.follnexa.app.ui.viewmodel.AppViewModel
 
@@ -22,8 +22,6 @@ import com.follnexa.app.ui.viewmodel.AppViewModel
  * schema so the user gets an instant, localized message instead of a round-trip failure.
  *
  * Returns the string resource id of the error message, or null when the input is valid.
- * The resource is resolved to a String inside each composable body (never inside an
- * `onClick` lambda, which is not a composable context).
  */
 private fun validateName(name: String): Int? =
     if (name.trim().isEmpty()) R.string.error_name_required else null
@@ -42,18 +40,14 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    // Holds a string resource id; resolved in composable display only.
+    var error by remember { mutableStateOf<Int?>(null) }
 
-    // Pre-resolve validation messages in composable context (stringResource is @Composable).
-    // These are applied to `error` only after the user taps Sign in (see onClick),
-    // so nothing is shown before the first submit attempt.
+    // Pre-resolve validation message in composable context. Applied to `error` only after
+    // the user taps Sign in (see onClick), so nothing is shown before the first submit.
     val emailErr = validateEmail(email)
     val passErr = validatePassword(password)
-    val validationError: String? = if (emailErr != null) stringResource(emailErr)
-    else if (passErr != null) stringResource(passErr) else null
-
-    // Pre-resolved server error messages, usable from non-composable callbacks.
-    val serverMessages = follnexaServerErrorMessages()
+    val validationError: Int? = if (emailErr != null) emailErr else if (passErr != null) passErr else null
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Welcome back", style = MaterialTheme.typography.headlineMedium)
@@ -71,24 +65,23 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -
             label = { Text("Password") }, modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(), singleLine = true,
         )
-        error?.let {
+        error?.let { resId ->
             Spacer(Modifier.height(8.dp))
-            Text(text = it, color = MaterialTheme.colorScheme.error)
+            Text(text = stringResource(resId), color = MaterialTheme.colorScheme.error)
         }
         Spacer(Modifier.height(20.dp))
         Button(
             onClick = {
                 loading = true; error = null
-                validationError?.let { err ->
-                    error = err; loading = false; return@Button
+                validationError?.let { resId ->
+                    error = resId; loading = false; return@Button
                 }
                 vm.login(email.trim(), password) { r ->
                     loading = false
                     r.fold(
                         onSuccess = { /* Login successful — FollnexaRoot switches to main shell via user state */ },
                         onFailure = { t ->
-                            val code = t.toErrorCode()
-                            error = serverMessages[code] ?: serverMessages["generic"]
+                            error = errorRes(t.toErrorCode())
                         },
                     )
                 }
@@ -114,20 +107,15 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var referral by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
 
-    // Pre-resolve validation messages in composable context; applied to `error`
-    // only after the user taps Create account (see onClick).
     val nameErr = validateName(name)
     val emailErr = validateEmail(email)
     val passErr = validatePassword(password)
-    val validationError: String? = if (nameErr != null) stringResource(nameErr)
-    else if (emailErr != null) stringResource(emailErr)
-    else if (passErr != null) stringResource(passErr)
+    val validationError: Int? = if (nameErr != null) nameErr
+    else if (emailErr != null) emailErr
+    else if (passErr != null) passErr
     else null
-
-    // Pre-resolved server error messages, usable from non-composable callbacks.
-    val serverMessages = follnexaServerErrorMessages()
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Create your account", style = MaterialTheme.typography.headlineMedium)
@@ -153,24 +141,23 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
             value = referral, onValueChange = { referral = it },
             label = { Text("Referral code (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true,
         )
-        error?.let {
+        error?.let { resId ->
             Spacer(Modifier.height(8.dp))
-            Text(text = it, color = MaterialTheme.colorScheme.error)
+            Text(text = stringResource(resId), color = MaterialTheme.colorScheme.error)
         }
         Spacer(Modifier.height(20.dp))
         Button(
             onClick = {
                 loading = true; error = null
-                validationError?.let { err ->
-                    error = err; loading = false; return@Button
+                validationError?.let { resId ->
+                    error = resId; loading = false; return@Button
                 }
                 vm.register(name.trim(), email.trim(), password, referral.trim().takeIf { it.isNotEmpty() }) { r ->
                     loading = false
                     r.fold(
                         onSuccess = { /* Registration successful — session active, FollnexaRoot switches shell */ },
                         onFailure = { t ->
-                            val code = t.toErrorCode()
-                            error = serverMessages[code] ?: serverMessages["generic"]
+                            error = errorRes(t.toErrorCode())
                         },
                     )
                 }
@@ -189,16 +176,11 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
 fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
     var sent by remember { mutableStateOf(false) }
 
-    // Pre-resolve validation message in composable context; applied to `error`
-    // only after the user taps Send reset link (see onClick).
     val emailErr = validateEmail(email)
-    val validationError: String? = if (emailErr != null) stringResource(emailErr) else null
-
-    // Pre-resolved server error messages, usable from non-composable callbacks.
-    val serverMessages = follnexaServerErrorMessages()
+    val validationError: Int? = if (emailErr != null) emailErr else null
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Forgot password", style = MaterialTheme.typography.headlineMedium)
@@ -210,9 +192,9 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
             label = { Text("Email") }, modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true,
         )
-        error?.let {
+        error?.let { resId ->
             Spacer(Modifier.height(8.dp))
-            Text(text = it, color = MaterialTheme.colorScheme.error)
+            Text(text = stringResource(resId), color = MaterialTheme.colorScheme.error)
         }
         sent?.let {
             Spacer(Modifier.height(12.dp))
@@ -223,17 +205,14 @@ fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
         Button(
             onClick = {
                 loading = true; error = null
-                validationError?.let { err ->
-                    error = err; loading = false; return@Button
+                validationError?.let { resId ->
+                    error = resId; loading = false; return@Button
                 }
                 vm.forgotPassword(email.trim()) { r ->
                     loading = false
                     r.fold(
                         onSuccess = { sent = true },
-                        onFailure = { t ->
-                            val code = t.toErrorCode()
-                            error = serverMessages[code] ?: serverMessages["generic"]
-                        },
+                        onFailure = { t -> error = errorRes(t.toErrorCode()) },
                     )
                 }
             },
@@ -249,14 +228,11 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<Int?>(null) }
     var reset by remember { mutableStateOf(false) }
 
     val passErr = validatePassword(password)
-    val validationError: String? = if (passErr != null) stringResource(passErr) else null
-
-    // Pre-resolved server error messages, usable from non-composable callbacks.
-    val serverMessages = follnexaServerErrorMessages()
+    val validationError: Int? = if (passErr != null) passErr else null
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Reset password", style = MaterialTheme.typography.headlineMedium)
@@ -274,10 +250,10 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
             label = { Text("Confirm password") }, modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(), singleLine = true,
         )
-        val mismatchError: String? = if (password != confirm) stringResource(R.string.error_password_mismatch) else null
-        (error ?: mismatchError)?.let {
+        val mismatchError: Int? = if (password != confirm) R.string.error_password_mismatch else null
+        (error ?: mismatchError)?.let { resId ->
             Spacer(Modifier.height(8.dp))
-            Text(text = it, color = MaterialTheme.colorScheme.error)
+            Text(text = stringResource(resId), color = MaterialTheme.colorScheme.error)
         }
         reset?.let {
             Spacer(Modifier.height(12.dp))
@@ -288,17 +264,14 @@ fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
         Button(
             onClick = {
                 loading = true; error = null
-                (validationError ?: mismatchError)?.let { err ->
-                    error = err; loading = false; return@Button
+                (validationError ?: mismatchError)?.let { resId ->
+                    error = resId; loading = false; return@Button
                 }
                 vm.resetPassword(token, password) { r ->
                     loading = false
                     r.fold(
                         onSuccess = { reset = true },
-                        onFailure = { t ->
-                            val code = t.toErrorCode()
-                            error = serverMessages[code] ?: serverMessages["generic"]
-                        },
+                        onFailure = { t -> error = errorRes(t.toErrorCode()) },
                     )
                 }
             },

@@ -1,8 +1,5 @@
 package com.follnexa.app.ui.common
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import com.follnexa.app.R
 import com.follnexa.app.data.api.ApiException
 import java.io.IOException
@@ -23,6 +20,10 @@ fun Throwable.toErrorCode(): String? = when (this) {
 /**
  * Maps a server error code (Follnexa envelope `error.code`) onto the closest
  * localized string resource. Unknown codes fall back to the generic error state.
+ *
+ * Returns a resource id (Int) so it can be called from non-composable callbacks
+ * (Retrofit `fold`, Button `onClick`). Screens resolve it to a String with
+ * `stringResource(...)` in composable display code only.
  */
 fun errorRes(code: String?): Int = when (code) {
     "invalid_credentials" -> R.string.error_invalid_credentials
@@ -51,28 +52,4 @@ fun errorRes(code: String?): Int = when (code) {
     "handle_invalid" -> R.string.error_handle_invalid
     "generic" -> R.string.error_generic
     else -> R.string.error_generic
-}
-
-/**
- * Pre-resolves every server error code to a localized String inside composable context.
- *
- * Retrofit `fold` callbacks and Button `onClick` lambdas are NOT composable contexts, so
- * they cannot call `@Composable stringResource(...)`. Call this once in each screen body
- * (it is `remember`ed) and look up the resolved message by code in non-composable callbacks.
- */
-@Composable
-fun follnexaServerErrorMessages(): Map<String, String> = remember {
-    mapOf(
-        "invalid_credentials" to stringResource(R.string.error_invalid_credentials),
-        "email_taken" to stringResource(R.string.error_email_taken),
-        "network_error" to stringResource(R.string.error_network),
-        "auth_required" to stringResource(R.string.error_unauthorized),
-        "forbidden" to stringResource(R.string.error_forbidden),
-        "not_found" to stringResource(R.string.error_not_found),
-        "rate_limited" to stringResource(R.string.error_rate_limited),
-        "insufficient_points" to stringResource(R.string.error_insufficient_points),
-        "suspended" to stringResource(R.string.error_suspended),
-        "session_expired" to stringResource(R.string.error_session_expired),
-        "generic" to stringResource(R.string.error_generic),
-    )
 }
