@@ -47,15 +47,15 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
             Text(error ?: "", color = MaterialTheme.colorScheme.error)
         }
         Text("Ledger", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        items(items, key = { it.id }) { e ->
+        items(items, key = { entry: LedgerEntry -> entry.id }) { entry ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(e.type, fontWeight = FontWeight.SemiBold)
-                        Text((if (e.amount > 0) "+" else "") + e.amount.toString(), color = if (e.amount >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
+                        Text(entry.type, fontWeight = FontWeight.SemiBold)
+                        Text((if (entry.amount > 0) "+" else "") + entry.amount.toString(), color = if (entry.amount >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
                     }
-                    Text(e.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Balance after: ${e.balanceAfter}", style = MaterialTheme.typography.bodySmall)
+                    Text(entry.description, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Balance after: ${entry.balanceAfter}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
