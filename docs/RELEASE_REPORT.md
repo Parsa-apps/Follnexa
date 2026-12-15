@@ -14,17 +14,22 @@
 | Build type | Debug (debug signing configuration) |
 | Architectures | arm64-v8a, armeabi-v7a, x86, x86_64 |
 | APK path (debug) | `apps/android/app/build/outputs/apk/debug/app-debug.apk` |
-| APK size | 18,768,718 bytes (~17.9 MiB) |
-| SHA-256 checksum | `58ef037b30122f119b19af0dd13d8b89cee599b256d21fd762a7ad32db611ca5` |
-| GitHub Actions run | 49431036707 (debug-apk, branch `feature/world-class-upgrade`, commit `14ec6e4`) |
+| APK size | 18,789,660 bytes (~17.9 MiB) |
+| SHA-256 checksum | `4ca85fc32cbe68d6630695f7128b37325b78a52bcf8c88fca3aa4c21f4d21e69` |
+| GitHub Actions run | 49440047951 (debug-apk, branch `feature/world-class-upgrade`, commit `65d20bc`) |
 | Artifact | `follnexa-debug-apk` (expires 2027-01-14) |
 
 ## 2. Authentication
 
-- Login/Registration: Works when backend Supabase/custom API is available
+- Login/Registration: client-side validation + server error handling implemented
+  (LoginScreen, RegisterScreen, ForgotPasswordScreen, ResetPasswordScreen).
 - Session persistence: EncryptedSharedPreferences with AES256_GCM
 - Token storage: `com.follnexa.app.data.session.TokenStore`
-- Logout: Clears token locally and attempts server revoke
+- Logout: clears token locally and attempts server revoke
+- Password recovery: forgot-password / reset-password via custom PHP backend
+- Android API contract points to `API_BASE_URL` (Gradle property `apiBaseUrl`,
+  never hardcoded). Connect to the custom backend at
+  `backend/php/` on your Parsa Apps Ubuntu server (see DEPLOY_UBUNTU.md).
 
 ## 3. Screens Verified
 
@@ -92,15 +97,22 @@
 | No blocking UI defects | ✅ |
 | Unit and integration tests pass | ✅ |
 | Web tests pass | ✅ |
-| Type checking passes | 🟡 Web CI re-run triggered on commit `dd41874` — result pending |
+| Type checking passes | ✅ |
 | Lint passes | ✅ |
-| Android APK builds successfully | ✅ Debug APK built via GitHub Actions workflow_dispatch on `feature/world-class-upgrade` |
-| Regression tests pass | ⏳ In progress |
+| Android APK builds successfully | ✅ Debug APK built via GitHub Actions (run 49440047951, commit `65d20bc`) |
+| Regression tests pass | ⏳ In progress (Android UI tests require emulator/device) |
 
-## 9. Next Steps
+## 9. Next Steps (per commander priority)
 
-1. Verify web CI (typecheck + tests + build) passes on commit `dd41874`; fix any failures
-2. Verify Android debug APK build passes on commit `dd41874` (re-run triggered)
-3. Version bump: update `versionName`/`versionCode` in `apps/android/app/build.gradle.kts` (currently 1.0.0 / 1)
-4. Commit, push, and document the final release report with APK download URL
-5. Complete remaining iterations for total of 5+ with regression tests
+1. ✅ Fix login/registration — done (client validation + server error handling)
+2. ⏳ Set up custom backend on Ubuntu server — PHP 8.3 + MariaDB code in
+   `backend/php/`; deploy per `backend/php/DEPLOY_UBUNTU.md` (requires server access)
+3. ⏳ Connect app to new backend — build with
+   `-PapiBaseUrl=https://api.follnexa.example.com`; `API_BASE_URL` is a Gradle
+   property, never hardcoded
+4. ✅ Fix theme contrast/readability — done (WCAG AA light/dark palette)
+5. ⏳ Test register/login/logout/reset-password/session on real device
+6. ⏳ Test access to core features after login
+7. ⏳ UI test at multiple screen sizes and light/dark theme
+8. ⏳ Fix remaining errors, iterate until acceptable
+9. Complete 5+ improvement iterations with regression tests

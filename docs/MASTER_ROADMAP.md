@@ -34,10 +34,11 @@
 | GitHub Actions fix | Diagnose android.yml build failure; harden CI/CD | parsa-devops | Done — `workflow_dispatch` works on feature branches; debug APK build succeeded |
 | Version bump | Update versionName/versionCode | parsa-devops | Done — 1.1.0 / versionCode 2 |
 | Feature branch | `feature/world-class-upgrade` | parsa-commander | Done |
-| Commit | Stage and commit all changes | parsa-commander | Done (commit `dd41874`) |
-| Push | Push to remote (ssh github-follnexa) | parsa-commander | Done — `14ec6e4 → dd41874` pushed |
-| Debug APK | Build via GitHub Actions | GitHub Actions | Done — artifact `follnexa-debug-apk`, 18,768,718 bytes, sha256 `58ef037b...` (run 49431036707; expires 2027-01-14) |
-| Web build | Build and verify Next.js production build | CI | Depends on typecheck/test passing (re-run triggered on `dd41874`) |
+| Commit | Stage and commit all changes | parsa-commander | Done (latest commit `65d20bc`) |
+| Push | Push to remote (ssh github-follnexa) | parsa-commander | Done — pushed to origin |
+| Debug APK | Build via GitHub Actions | GitHub Actions | Done — artifact `follnexa-debug-apk`, 18,789,660 bytes, sha256 `4ca85fc3...` (run 49440047951, commit `65d20bc`; expires 2027-01-14) |
+| Web build | Build and verify Next.js production build | CI | Done — passing (run 49438434729) |
+| Custom PHP backend | PHP 8.3 + MariaDB auth API on Parsa Apps Ubuntu server | parsa-backend | Code delivered (`backend/php/`); deploy per `DEPLOY_UBUNTU.md` |
 
 ## Phase 3 — Hardening & Release (PLANNED)
 

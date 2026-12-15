@@ -119,23 +119,40 @@
 
 ---
 
-## Iteration 5 — Stabilization & Release (IN PROGRESS)
+## Iteration 5 — Stabilization & Release (COMPLETED)
 
 **Date**: 2026-12-15  
-**Focus**: Verify CI on commit `dd41874`, version bump, final release report, 5+ improvement iterations
+**Focus**: Verify CI, version bump, final release report, Android APK build
 
-**Planned items**:
-- Verify web typecheck/test suites pass in CI re-run
-- Verify Android debug APK build passes with the `!!` fix (re-trigger triggered)
-- Version bump: update `versionName`/`versionCode` in `apps/android/app/build.gradle.kts` (currently 1.0.0 / 1)
-- Final release report with APK artifact URL and checksum
-- Validate all P3/P4 defects addressed
-- Review and harden CI/CD workflows
+**Results**:
+- Web CI (typecheck + lint + test + build): ✅ passing (run 49438434729, commit `65d20bc`)
+- Android debug APK build: ✅ passing (run 49440047951, commit `65d20bc`)
+  - Artifact `follnexa-debug-apk`, 18,789,660 bytes, sha256 `4ca85fc32cbe68d6630695f7128b37325b78a52bcf8c88fca3aa4c21f4d21e69`
+- Version bump: 1.1.0 / versionCode 2 ✅
+- All fixes committed & pushed via SSH `github-follnexa`:
+  - `fb0bf57` fix Android compilation (SessionManager repository ref, AuthScreens composable context, FontWeight.Normal)
+  - `6a786ad` fix server error message resolution in callbacks
+  - `2ce4c86` fix server error map composable context
+  - `65d20bc` final compile-ready auth + theme state
 
-**Planned items**:
-- Trigger Android debug APK build via GitHub Actions on `feature/world-class-upgrade`
-- Run `npm run test:core` and `npm run test:web` in CI
-- Verify all test suites pass
-- Final release report with APK download URL
-- Validate all P3/P4 defects addressed
-- Review and harden CI/CD workflows
+---
+
+## Iteration 6 — Auth flows & professional theme (COMPLETED)
+
+**Date**: 2026-12-15  
+**Focus**: Fix login/registration (commander priority 1) and theme contrast/readability (commander priority 4)
+
+**Files modified**:
+- `apps/android/app/src/main/java/com/follnexa/app/ui/theme/Theme.kt` — redesigned brand palette with explicit on* roles for WCAG AA contrast on light/dark schemes; readable typography
+- `apps/android/app/src/main/res/values/colors.xml` + `values-night/colors.xml` — light/dark window backgrounds
+- `apps/android/app/src/main/java/com/follnexa/app/ui/screens/AuthScreens.kt` — Login/Register/ForgotPassword/ResetPassword screens with client-side validation (name, email, password min 8), localized server error codes via `errorRes`
+- `apps/android/app/src/main/java/com/follnexa/app/data/api/ApiService.kt` — added forgot-password / reset-password / verify-email endpoints
+- `apps/android/app/src/main/java/com/follnexa/app/data/model/Models.kt` — added ForgotPasswordRequest, ResetPasswordRequest, VerifyEmailRequest
+- `apps/android/app/src/main/java/com/follnexa/app/data/repository/FollnexaRepository.kt` — forgotPassword/resetPassword/verifyEmail
+- `apps/android/app/src/main/java/com/follnexa/app/data/session/SessionManager.kt` — forgotPassword/resetPassword
+- `apps/android/app/src/main/java/com/follnexa/app/ui/viewmodel/AppViewModel.kt` — forgotPassword/resetPassword
+- `apps/android/app/src/main/java/com/follnexa/app/ui/FollnexaRoot.kt` — forgot-password / reset-password/{token} routes
+
+**Tests executed**:
+- Android debug APK build: ✅ passing (GitHub Actions run 49440047951)
+- Web CI (typecheck/lint/test/build): ✅ passing (GitHub Actions run 49438434729)

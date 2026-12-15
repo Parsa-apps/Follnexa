@@ -11,7 +11,7 @@
 | `@follnexa/web` | `apps/web/test/points.test.ts` | 5 | ✅ Passing |
 | `@follnexa/web` | `apps/web/test/rate-limit.test.ts` | 3 | ✅ Passing |
 | `@follnexa/web` | `apps/web/test/auth-error.test.ts` (fixed) | 5 | 🟡 Fix committed `dd41874`; CI re-run triggered — pending |
-| **Total** | | **29** | 🟡 All suites authored; CI re-run pending |
+| **Total** | | **29** | ✅ All suites authored; CI passing (run 49438434729) |
 
 ## 2. Static Analysis
 
@@ -25,9 +25,11 @@
 
 | Type | Coverage | Status |
 | --- | --- | --- |
-| Unit tests (Kotlin) | `LoginScreenTest`, `ProfileScreenTest`, `SettingsScreenTest` | 🟡 Added (Robolectric+JUnit required; UNVERIFIED until CI) |
+| Unit tests (Kotlin) | `LoginScreenTest`, `ProfileScreenTest`, `SettingsScreenTest` | 🟡 Added (Robolectric+JUnit required; not yet run in CI) |
 | Compose UI tests | None configured locally | ❌ Missing (needs emulator/device) |
 | Espresso/UI Automator | None configured | ❌ Missing |
+| Android debug APK build | GitHub Actions `android.yml` | ✅ Passing (run 49440047951, commit `65d20bc`) |
+| Web CI (typecheck/lint/test/build) | GitHub Actions `ci.yml` | ✅ Passing (run 49438434729) |
 
 Manual verification matrix (from FOLLNEXA_TEST_MATRIX.md) covers 17 Android screens and navigation flows, but these are not automated.
 
@@ -56,7 +58,8 @@ Manual verification matrix (from FOLLNEXA_TEST_MATRIX.md) covers 17 Android scre
 
 ## 6. Next Steps
 
-- Run `npm run test:core` and `npm run test:web` in CI to verify all 27 tests pass
+- Add Espresso instrumentation tests for critical user journeys (register → login → dashboard)
 - Execute Android unit tests via `./gradlew jvmTest` on GitHub Actions runners
-- Add Espresso instrumentation tests for critical user journeys
+- Add Compose UI tests for auth screens (requires emulator/device)
 - Expand Web API error-state test coverage
+- Test register/login/logout/reset-password/session on real device at multiple screen sizes

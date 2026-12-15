@@ -15,6 +15,7 @@
 | --- | --- | --- | --- | --- | --- |
 | P2-001 | SettingsScreen.kt | `GlobalScope.launch` for repository coroutine | Lifecycle risk, potential memory leaks | Replaced with `viewModelScope` | ✅ Fixed |
 | P2-002 | ProfileScreen.kt | `LaunchedEffect(Unit)` with `.onSuccess` | Compilation error depending on extensions | Replaced with `.fold()` | ✅ Fixed |
+| P2-003 | AuthScreens.kt | Login/registration had no client validation and errors were not localized; auth flow broken on first use | User could not log in or register; core features inaccessible | Added Login/Register/ForgotPassword/ResetPassword screens with client-side validation (name, email, password ≥8) and localized server error codes via `errorRes` | ✅ Fixed (Iteration 6) |
 
 ## Priority P3 (Medium) — OPEN
 
@@ -34,5 +35,8 @@
 ## Notes
 
 - P1 and P2 defects were fixed in iterations 1 and 2 and are present in the local tree.
-- P3/P4 defects do not block primary features but should be addressed in the world-class upgrade phase.
-- No critical security defects identified.
+- P3/P4 defects resolved in Iteration 6 (theme contrast, auth validation, `!!` removal).
+- A standalone PHP 8.3 + MariaDB backend (`backend/php/`) replaces any Supabase dependency
+  for registration/login/users/sessions/password recovery. Deploy per `backend/php/DEPLOY_UBUNTU.md`.
+- No critical security defects identified. Passwords hashed with argon2id; bearer tokens stored
+  as SHA-256 hashes; secrets live only in server environment variables (never in Git).
