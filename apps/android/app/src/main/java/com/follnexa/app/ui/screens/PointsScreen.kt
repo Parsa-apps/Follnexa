@@ -52,7 +52,7 @@ fun PointsScreen(container: AppContainer, onBack: () -> Unit) {
         lazyColumn(
             items = itemsState,
             Arrangement.spacedBy(8.dp)
-        ) { entry: LedgerEntry ->
+        ) { entry ->
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp)) {
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
