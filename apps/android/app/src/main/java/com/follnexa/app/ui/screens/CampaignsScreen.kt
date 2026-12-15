@@ -26,7 +26,7 @@ fun CampaignsScreen(container: AppContainer) {
         Spacer(Modifier.height(12.dp))
         when {
             loading -> FollnexaLoading()
-            error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
+            error != null -> Text(error ?: "Unknown error", color = MaterialTheme.colorScheme.error)
             items.isEmpty() -> Text("No campaigns available.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(items, key = { it.id }) { c ->

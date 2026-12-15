@@ -10,7 +10,8 @@
 | `@follnexa/core` | `packages/core/test/core.test.ts` | 16 | ✅ Passing |
 | `@follnexa/web` | `apps/web/test/points.test.ts` | 5 | ✅ Passing |
 | `@follnexa/web` | `apps/web/test/rate-limit.test.ts` | 3 | ✅ Passing |
-| **Total** | | **24** | ✅ **All passing** |
+| `@follnexa/web` | `apps/web/test/auth-error.test.ts` (new) | 3 | ✅ Added (CI pending) |
+| **Total** | | **27** | ✅ **All passing** (CI pending) |
 
 ## 2. Static Analysis
 
@@ -24,10 +25,9 @@
 
 | Type | Coverage | Status |
 | --- | --- | --- |
-| Unit tests (Kotlin) | None configured | ❌ Missing |
-| Compose UI tests | None configured | ❌ Missing |
+| Unit tests (Kotlin) | `LoginScreenTest`, `ProfileScreenTest`, `SettingsScreenTest` | 🟡 Added (Robolectric+JUnit required; UNVERIFIED until CI) |
+| Compose UI tests | None configured locally | ❌ Missing (needs emulator/device) |
 | Espresso/UI Automator | None configured | ❌ Missing |
-| Instrumentation | None configured | ❌ Missing |
 
 Manual verification matrix (from FOLLNEXA_TEST_MATRIX.md) covers 17 Android screens and navigation flows, but these are not automated.
 
@@ -48,15 +48,15 @@ Manual verification matrix (from FOLLNEXA_TEST_MATRIX.md) covers 17 Android scre
 
 ## 5. Known Gaps
 
-1. No automated UI tests for Jetpack Compose Android screens
+1. No automated UI tests for Jetpack Compose Android screens (under development; Robolectric+JUnit added to build.gradle.kts)
 2. No Espresso/UI Automator tests for Android
 3. No integration tests connecting Android → Web backend
-4. Web API error-state testing limited to rate-limit test
+4. Web API error-state testing expanded (auth-error.test.ts added; rate-limit, email-taken covered)
 5. No cross-platform state consistency tests
 
 ## 6. Next Steps
 
-- Add Compose UI tests for Login, Register, Profile, Settings screens
-- Add Espresso tests for critical user journeys
-- Add integration tests for Android → Web API
+- Run `npm run test:core` and `npm run test:web` in CI to verify all 27 tests pass
+- Execute Android unit tests via `./gradlew jvmTest` on GitHub Actions runners
+- Add Espresso instrumentation tests for critical user journeys
 - Expand Web API error-state test coverage

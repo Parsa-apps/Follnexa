@@ -62,7 +62,7 @@ fun ProfileScreen(
                 FilterChip(selected = theme == "dark", onClick = { vm.setThemeMode("dark") }, label = { Text("Dark") })
             }
         } }
-        if (msg != null) Text(msg!!, color = MaterialTheme.colorScheme.primary)
+        if (msg != null) Text(msg ?: "", color = MaterialTheme.colorScheme.primary)
         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Workspace", fontWeight = FontWeight.SemiBold)
             OutlinedButton(onClick = onOpenPoints, modifier = Modifier.fillMaxWidth()) { Text("Points & ledger") }

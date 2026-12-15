@@ -26,7 +26,7 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit) {
         OutlinedTextField(email, { email = it }, label = { Text("Email") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(password, { password = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), singleLine = true)
-        if (error != null) { Spacer(Modifier.height(8.dp)); Text(error!!, color = MaterialTheme.colorScheme.error) }
+        if (error != null) { Spacer(Modifier.height(8.dp)); Text(error ?: "خطا Familiar", color = MaterialTheme.colorScheme.error) }
         Spacer(Modifier.height(20.dp))
         Button(onClick = {
             loading = true; error = null
@@ -61,7 +61,7 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
         OutlinedTextField(password, { password = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), singleLine = true)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(referral, { referral = it }, label = { Text("Referral code (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        if (error != null) { Spacer(Modifier.height(8.dp)); Text(error!!, color = MaterialTheme.colorScheme.error) }
+        if (error != null) { Spacer(Modifier.height(8.dp)); Text(error ?: "خطا Familiar", color = MaterialTheme.colorScheme.error) }
         Spacer(Modifier.height(20.dp))
         Button(onClick = {
             loading = true; error = null

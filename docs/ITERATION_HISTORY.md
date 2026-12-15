@@ -94,12 +94,36 @@
 ## Iteration 4 — World-Class Upgrade (IN PROGRESS)
 
 **Date**: 2026-12-14  
-**Focus**: New feature, UI/UX hardening, test coverage, regression fixes, commit & push
+**Focus**: PointsScreen Kotlin Compose errors fix, workflow trigger, test expansion
+
+**Files modified**:
+- `apps/android/app/src/main/java/com/follnexa/app/ui/screens/PointsScreen.kt` — fixed Compose unresolved references (Alignment, it, type, balanceAfter), fixed Arrangement.SpaceBetween, fixed key lambda
+- `apps/android/app/build.gradle.kts` — added test dependencies (ui-test-junit4, robolectric, core-ktx, junit, kotlin-cornes-coroutines-test, testOptions)
+- `apps/android/app/src/test/java/com/follnexa/app/ui/` — added LoginScreenTest.kt, ProfileScreenTest.kt, SettingsScreenTest.kt, LoginTestActivity.kt
+- `apps/web/test/auth-error.test.ts` — added 3 Web API error-state tests (invalid login, duplicate email, rate limit)
+- `.github/workflows/android.yml` — added SDK component install, licenses acceptance, --no-daemon, workflow_dispatch for feature branches
+- `docs/TEST_REPORT.md` — updated with 27 test cases, Android test coverage
+
+**Tests executed**:
+- Android unit tests: Added test classes (LoginScreenTest, ProfileScreenTest, SettingsScreenTest); marked UNVERIFIED until CI runs with Robolectric/emulator
+- Web API tests: auth-error.test.ts added with 3 test cases; CI pending
+- Existing tests: core 16/16 passing, web points 5/5, rate-limit 3/3
+
+**Build result**: Push to `feature/world-class-upgrade` succeeded. Android APK build workflow trigger updated (workflow_dispatch now supports feature branches). Manual trigger required via GitHub UI or `gh workflow run android.yml --ref feature/world-class-upgrade`.
+
+**Remaining**: Trigger Android debug APK build; verify artifact; run unit tests in CI; expand test coverage.
+
+---
+
+## Iteration 5 — Stabilization & Release (PLANNED)
+
+**Date**: 2026-12-14  
+**Focus**: Stabilize build, finalize tests, prepare release report
 
 **Planned items**:
 - Trigger Android debug APK build via GitHub Actions on `feature/world-class-upgrade`
-- Add Compose UI tests for Login, Register, Profile, Settings screens
-- Add Espresso instrumentation tests for critical user journeys
-- Expand Web API error-state test coverage
-- Verify Supabase migration RLS policies on live project (external blocker)
+- Run `npm run test:core` and `npm run test:web` in CI
+- Verify all test suites pass
 - Final release report with APK download URL
+- Validate all P3/P4 defects addressed
+- Review and harden CI/CD workflows

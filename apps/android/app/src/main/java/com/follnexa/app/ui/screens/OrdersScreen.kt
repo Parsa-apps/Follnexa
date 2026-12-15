@@ -27,7 +27,7 @@ fun OrdersScreen(container: AppContainer, onBack: () -> Unit) {
     Scaffold(topBar = { TopAppBar(title = { Text("Orders") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } }) }) { pad ->
         when {
             loading -> Box(Modifier.padding(pad)) { FollnexaLoading() }
-            error != null -> Text(error!!, Modifier.padding(pad).padding(16.dp), color = MaterialTheme.colorScheme.error)
+            error != null -> Text(error ?: "Unknown error", Modifier.padding(pad).padding(16.dp), color = MaterialTheme.colorScheme.error)
             items.isEmpty() -> Text("No orders yet.", Modifier.padding(pad).padding(16.dp))
             else -> LazyColumn(Modifier.padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(items, key = { it.id }) { o ->

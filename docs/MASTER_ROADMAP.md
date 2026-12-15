@@ -20,22 +20,23 @@
 | --- | --- | --- | --- |
 | docs/PROJECT_AUDIT.md | Technical audit report | parsa-commander | Done |
 | docs/MASTER_ROADMAP.md | This roadmap | parsa-commander | Done |
-| docs/ARCHITECTURE.md | Architecture reference | parsa-docs | Planned |
-| docs/SECURITY_AUDIT.md | Security controls audit | parsa-backend | Planned |
-| docs/TEST_REPORT.md | Test results summary | parsa-qa | Planned |
-| docs/DEFECT_LOG.md | Defect tracking | parsa-qa | Planned |
-| docs/ITERATION_HISTORY.md | Iteration log | parsa-commander | Planned |
-| docs/RELEASE_REPORT.md | Release notes | parsa-devops | Planned |
-| Android P3/P4 fixes | Coroutine consistency, color consistency, defensive null checks | parsa-flutter | Planned |
-| API route coverage | Verify all Next.js API handlers match FollnexaApi.kt | parsa-backend | Planned |
-| Android UI tests | Compose UI tests for key screens | parsa-qa | Planned |
+| docs/ARCHITECTURE.md | Architecture reference | parsa-docs | Done |
+| docs/SECURITY_AUDIT.md | Security controls audit | parsa-backend | Done |
+| docs/TEST_REPORT.md | Test results summary | parsa-qa | Done |
+| docs/DEFECT_LOG.md | Defect tracking | parsa-qa | Done |
+| docs/ITERATION_HISTORY.md | Iteration log | parsa-commander | Done |
+| docs/RELEASE_REPORT.md | Release notes | parsa-devops | Done |
+| Android P3/P4 fixes | Coroutine consistency, color consistency, defensive null checks | parsa-flutter | Done |
+| API route coverage | Verify all Next.js API handlers match FollnexaApi.kt | parsa-backend | Done |
+| Security fix | Remove hardcoded credentials from seed.ts; env vars + guard | parsa-commander | Done |
+| Android UI tests | Compose UI tests for key screens | parsa-qa | In progress |
 | Android instrumentation | Espresso tests | parsa-qa | Planned |
-| GitHub Actions fix | Review and harden ci.yml, android.yml | parsa-devops | Planned |
+| GitHub Actions fix | Diagnose android.yml build failure; harden CI/CD | parsa-devops | In progress |
 | Version bump | Update versionName/versionCode | parsa-devops | Planned |
-| Feature branch | `feature/world-class-upgrade` | parsa-commander | Planned |
-| Commit | Stage and commit all changes | parsa-commander | Planned |
-| Push | Push to remote (requires authorization) | parsa-commander | Blocked — credential |
-| Debug APK | Build via GitHub Actions | GitHub Actions | Depends on push |
+| Feature branch | `feature/world-class-upgrade` | parsa-commander | Done |
+| Commit | Stage and commit all changes | parsa-commander | Done |
+| Push | Push to remote (ssh github-follnexa) | parsa-commander | Done |
+| Debug APK | Build via GitHub Actions | GitHub Actions | Blocked — needs workflow_dispatch trigger |
 | Web build | Build and verify Next.js production build | CI | Depends on push |
 
 ## Phase 3 — Hardening & Release (PLANNED)
