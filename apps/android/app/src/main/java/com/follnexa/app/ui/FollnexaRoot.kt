@@ -48,8 +48,24 @@ fun FollnexaRoot(container: AppContainer) {
     if (user == null) {
         NavHost(navController = nav, startDestination = if (onboardingDone) "login" else "onboarding") {
             composable("onboarding") { OnboardingScreen(onDone = { vm.completeOnboarding(); nav.navigate("login") { popUpTo("onboarding") { inclusive = true } } }) }
-            composable("login") { LoginScreen(vm = vm, onRegister = { nav.navigate("register") }) }
+            composable("login") {
+                LoginScreen(
+                    vm = vm,
+                    onRegister = { nav.navigate("register") },
+                    onForgotPassword = { nav.navigate("forgot-password") },
+                )
+            }
             composable("register") { RegisterScreen(vm = vm, onLogin = { nav.popBackStack() }) }
+            composable("forgot-password") {
+                ForgotPasswordScreen(vm = vm, onBack = { nav.popBackStack() })
+            }
+            composable("reset-password/{token}") { back ->
+                ResetPasswordScreen(
+                    vm = vm,
+                    token = back.arguments?.getString("token") ?: "",
+                    onBack = { nav.popBackStack() },
+                )
+            }
         }
         return
     }

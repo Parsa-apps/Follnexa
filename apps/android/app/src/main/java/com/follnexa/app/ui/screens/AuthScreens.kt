@@ -7,13 +7,33 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import android.util.Patterns
+import com.follnexa.app.R
+import com.follnexa.app.ui.common.errorRes
 import com.follnexa.app.ui.viewmodel.AppViewModel
 
+/**
+ * Minimum client-side validation before a request reaches the server. Mirrors the server
+ * schema so the user gets an instant, localized message instead of a round-trip failure.
+ */
+private fun validateName(name: String): String? =
+    if (name.trim().isEmpty()) stringResource(R.string.error_name_required) else null
+
+private fun validateEmail(email: String): String? = when {
+    email.trim().isEmpty() -> stringResource(R.string.error_email_required)
+    !android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> stringResource(R.string.error_email_invalid)
+    else -> null
+}
+
+private fun validatePassword(password: String): String? =
+    if (password.length < 8) stringResource(R.string.password_short) else null
+
 @Composable
-fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit) {
+fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit, onForgotPassword: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
@@ -23,23 +43,51 @@ fun LoginScreen(vm: AppViewModel, onRegister: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Text("Sign in to Follnexa", color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(24.dp))
-        OutlinedTextField(email, { email = it }, label = { Text("Email") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true)
+        OutlinedTextField(
+            value = email, onValueChange = { email = it },
+            label = { Text("Email") }, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true,
+        )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(password, { password = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), singleLine = true)
-        if (error != null) { Spacer(Modifier.height(8.dp)); Text(error ?: "خطا Familiar", color = MaterialTheme.colorScheme.error) }
+        OutlinedTextField(
+            value = password, onValueChange = { password = it },
+            label = { Text("Password") }, modifier = Modifier.fillMaxWidth(),
+            visualTransformation = PasswordVisualTransformation(), singleLine = true,
+        )
+        error?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+        }
         Spacer(Modifier.height(20.dp))
-        Button(onClick = {
-            loading = true; error = null
-            vm.login(email, password) { r -> 
-                loading = false 
-                r.fold(
-                    onSuccess = { /* login successful - navigation handled by FollnexaRoot */ },
-                    onFailure = { error = it.message ?: "Login failed" }
-                )
-            }
-        }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Signing in..." else "Sign in") }
+        Button(
+            onClick = {
+                loading = true; error = null
+                val emailErr = validateEmail(email)
+                val passErr = validatePassword(password)
+                if (emailErr != null) { error = emailErr; loading = false; return@Button }
+                if (passErr != null) { error = passErr; loading = false; return@Button }
+                vm.login(email.trim(), password) { r ->
+                    loading = false
+                    r.fold(
+                        onSuccess = { /* Login successful — FollnexaRoot switches to main shell via user state */ },
+                        onFailure = { t ->
+                            val code = t.toErrorCode()
+                            error = stringResource(errorRes(code))
+                        },
+                    )
+                }
+            },
+            enabled = !loading, modifier = Modifier.fillMaxWidth(),
+        ) { Text(if (loading) "Signing in…" else "Sign in") }
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = onRegister) { Text("Create an account") }
+        Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            Text("Don't have an account? ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onRegister) { Text("Create an account") }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = onForgotPassword) { Text("Forgot password?") }
+        }
     }
 }
 
@@ -54,26 +102,157 @@ fun RegisterScreen(vm: AppViewModel, onLogin: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
         Text("Create your account", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
-        OutlinedTextField(name, { name = it }, label = { Text("Full name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(
+            value = name, onValueChange = { name = it },
+            label = { Text("Full name") }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+        )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(email, { email = it }, label = { Text("Email") }, modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true)
+        OutlinedTextField(
+            value = email, onValueChange = { email = it },
+            label = { Text("Email") }, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true,
+        )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(password, { password = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), visualTransformation = PasswordVisualTransformation(), singleLine = true)
+        OutlinedTextField(
+            value = password, onValueChange = { password = it },
+            label = { Text("Password") }, modifier = Modifier.fillMaxWidth(),
+            visualTransformation = PasswordVisualTransformation(), singleLine = true,
+        )
         Spacer(Modifier.height(12.dp))
-        OutlinedTextField(referral, { referral = it }, label = { Text("Referral code (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        if (error != null) { Spacer(Modifier.height(8.dp)); Text(error ?: "خطا Familiar", color = MaterialTheme.colorScheme.error) }
+        OutlinedTextField(
+            value = referral, onValueChange = { referral = it },
+            label = { Text("Referral code (optional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+        )
+        error?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+        }
         Spacer(Modifier.height(20.dp))
-        Button(onClick = {
-            loading = true; error = null
-            vm.register(name, email, password, referral.ifBlank { null }) { r -> 
-                loading = false 
-                r.fold(
-                    onSuccess = { /* registration successful */ },
-                    onFailure = { error = it.message ?: "Registration failed" }
-                )
-            }
-        }, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text(if (loading) "Creating..." else "Create account") }
+        Button(
+            onClick = {
+                loading = true; error = null
+                val nameErr = validateName(name)
+                val emailErr = validateEmail(email)
+                val passErr = validatePassword(password)
+                if (nameErr != null) { error = nameErr; loading = false; return@Button }
+                if (emailErr != null) { error = emailErr; loading = false; return@Button }
+                if (passErr != null) { error = passErr; loading = false; return@Button }
+                vm.register(name.trim(), email.trim(), password, referral.trim().takeIf { it.isNotEmpty() }) { r ->
+                    loading = false
+                    r.fold(
+                        onSuccess = { /* Registration successful — session active, FollnexaRoot switches shell */ },
+                        onFailure = { t ->
+                            error = stringResource(errorRes(t.toErrorCode()))
+                        },
+                    )
+                }
+            },
+            enabled = !loading, modifier = Modifier.fillMaxWidth(),
+        ) { Text(if (loading) "Creating…" else "Create account") }
         Spacer(Modifier.height(12.dp))
-        TextButton(onClick = onLogin) { Text("Already have an account? Sign in") }
+        Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            Text("Already have an account? ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = onLogin) { Text("Sign in") }
+        }
+    }
+}
+
+@Composable
+fun ForgotPasswordScreen(vm: AppViewModel, onBack: () -> Unit) {
+    var email by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var sent by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text("Forgot password", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(8.dp))
+        Text("Enter your email and we will send a reset link.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(24.dp))
+        OutlinedTextField(
+            value = email, onValueChange = { email = it },
+            label = { Text("Email") }, modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true,
+        )
+        error?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+        }
+        sent?.let {
+            Spacer(Modifier.height(12.dp))
+            Text("If an account exists for this email, a reset link has been sent.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = {
+                loading = true; error = null
+                val emailErr = validateEmail(email)
+                if (emailErr != null) { error = emailErr; loading = false; return@Button }
+                vm.forgotPassword(email.trim()) { r ->
+                    loading = false
+                    r.fold(
+                        onSuccess = { sent = true },
+                        onFailure = { t -> error = stringResource(errorRes(t.toErrorCode())) },
+                    )
+                }
+            },
+            enabled = !loading && !sent, modifier = Modifier.fillMaxWidth(),
+        ) { Text(if (loading) "Sending…" else "Send reset link") }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Back to sign in") }
+    }
+}
+
+@Composable
+fun ResetPasswordScreen(vm: AppViewModel, token: String, onBack: () -> Unit) {
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var reset by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Text("Reset password", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(8.dp))
+        Text("Choose a new password for your account.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(24.dp))
+        OutlinedTextField(
+            value = password, onValueChange = { password = it },
+            label = { Text("New password") }, modifier = Modifier.fillMaxWidth(),
+            visualTransformation = PasswordVisualTransformation(), singleLine = true,
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = confirm, onValueChange = { confirm = it },
+            label = { Text("Confirm password") }, modifier = Modifier.fillMaxWidth(),
+            visualTransformation = PasswordVisualTransformation(), singleLine = true,
+        )
+        error?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+        }
+        reset?.let {
+            Spacer(Modifier.height(12.dp))
+            Text("Password reset successfully. You can sign in now.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        Spacer(Modifier.height(20.dp))
+        Button(
+            onClick = {
+                loading = true; error = null
+                val passErr = validatePassword(password)
+                if (passErr != null) { error = passErr; loading = false; return@Button }
+                if (password != confirm) { error = stringResource(R.string.password_mismatch); loading = false; return@Button }
+                vm.resetPassword(token, password) { r ->
+                    loading = false
+                    r.fold(
+                        onSuccess = { reset = true },
+                        onFailure = { t -> error = stringResource(errorRes(t.toErrorCode())) },
+                    )
+                }
+            },
+            enabled = !loading && !reset, modifier = Modifier.fillMaxWidth(),
+        ) { Text(if (loading) "Resetting…" else "Reset password") }
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Back to sign in") }
     }
 }

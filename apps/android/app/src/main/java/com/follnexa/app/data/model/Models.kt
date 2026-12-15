@@ -515,6 +515,12 @@ data class ChangePasswordRequest(
     val newPassword: String,
 )
 
+data class ForgotPasswordRequest(val email: String)
+
+data class ResetPasswordRequest(val token: String, val password: String)
+
+data class VerifyEmailRequest(val token: String)
+
 data class NotificationPreferencesRequest(
     val orders: Boolean,
     val campaigns: Boolean,

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.follnexa.app.data.AppContainer
 import com.follnexa.app.data.model.User
+import com.google.gson.JsonElement
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,6 +62,14 @@ class AppViewModel(private val container: AppContainer) : ViewModel() {
     fun refreshUser() { viewModelScope.launch { container.sessionManager.refreshUser() } }
 
     fun logout() { viewModelScope.launch { container.sessionManager.logout() } }
+
+    fun forgotPassword(email: String, onResult: (Result<JsonElement>) -> Unit) {
+        viewModelScope.launch { onResult(container.sessionManager.forgotPassword(email)) }
+    }
+
+    fun resetPassword(token: String, password: String, onResult: (Result<JsonElement>) -> Unit) {
+        viewModelScope.launch { onResult(container.sessionManager.resetPassword(token, password)) }
+    }
 
     companion object {
         fun factory(container: AppContainer) = object : ViewModelProvider.Factory {

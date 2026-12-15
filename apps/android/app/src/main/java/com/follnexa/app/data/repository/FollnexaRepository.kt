@@ -76,5 +76,14 @@ class FollnexaRepository(
     suspend fun changePassword(currentPassword: String, newPassword: String) =
         apiCall(tokenStore) { api.changePassword(ChangePasswordRequest(currentPassword, newPassword)) }
 
+    suspend fun forgotPassword(email: String) =
+        apiCall(tokenStore) { api.forgotPassword(ForgotPasswordRequest(email)) }
+
+    suspend fun resetPassword(token: String, password: String) =
+        apiCall(tokenStore) { api.resetPassword(ResetPasswordRequest(token, password)) }
+
+    suspend fun verifyEmail(token: String) =
+        apiCall(tokenStore) { api.verifyEmail(VerifyEmailRequest(token)) }
+
     suspend fun health() = apiCall(tokenStore) { api.health() }
 }

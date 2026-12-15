@@ -16,9 +16,12 @@ import com.follnexa.app.data.model.CreatorListData
 import com.follnexa.app.data.model.HealthData
 import com.follnexa.app.data.model.IdeasData
 import com.follnexa.app.data.model.IdeasRequest
+import com.follnexa.app.data.model.ForgotPasswordRequest
 import com.follnexa.app.data.model.LoginRequest
 import com.follnexa.app.data.model.MeData
 import com.follnexa.app.data.model.NotificationPreferences
+import com.follnexa.app.data.model.ResetPasswordRequest
+import com.follnexa.app.data.model.VerifyEmailRequest
 import com.follnexa.app.data.model.NotificationPreferencesRequest
 import com.follnexa.app.data.model.NotificationsData
 import com.follnexa.app.data.model.OrderActionRequest
@@ -62,6 +65,15 @@ interface FollnexaApi {
 
     @POST("api/auth/change-password")
     suspend fun changePassword(@Body body: ChangePasswordRequest): ApiEnvelope<JsonElement>
+
+    @POST("api/auth/forgot-password")
+    suspend fun forgotPassword(@Body body: ForgotPasswordRequest): ApiEnvelope<JsonElement>
+
+    @POST("api/auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordRequest): ApiEnvelope<JsonElement>
+
+    @POST("api/auth/verify-email")
+    suspend fun verifyEmail(@Body body: VerifyEmailRequest): ApiEnvelope<JsonElement>
 
     @GET("api/services")
     suspend fun services(
