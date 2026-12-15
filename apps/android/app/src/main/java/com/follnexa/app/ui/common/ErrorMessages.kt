@@ -62,17 +62,17 @@ fun errorRes(code: String?): Int = when (code) {
  */
 @Composable
 fun follnexaServerErrorMessages(): Map<String, String> = remember {
-    buildMap {
-        put("invalid_credentials", stringResource(R.string.error_invalid_credentials))
-        put("email_taken", stringResource(R.string.error_email_taken))
-        put("network_error", stringResource(R.string.error_network))
-        put("auth_required", stringResource(R.string.error_unauthorized))
-        put("forbidden", stringResource(R.string.error_forbidden))
-        put("not_found", stringResource(R.string.error_not_found))
-        put("rate_limited", stringResource(R.string.error_rate_limited))
-        put("insufficient_points", stringResource(R.string.error_insufficient_points))
-        put("suspended", stringResource(R.string.error_suspended))
-        put("session_expired", stringResource(R.string.error_session_expired))
-        put("generic", stringResource(R.string.error_generic))
-    }
+    mapOf(
+        "invalid_credentials" to stringResource(R.string.error_invalid_credentials),
+        "email_taken" to stringResource(R.string.error_email_taken),
+        "network_error" to stringResource(R.string.error_network),
+        "auth_required" to stringResource(R.string.error_unauthorized),
+        "forbidden" to stringResource(R.string.error_forbidden),
+        "not_found" to stringResource(R.string.error_not_found),
+        "rate_limited" to stringResource(R.string.error_rate_limited),
+        "insufficient_points" to stringResource(R.string.error_insufficient_points),
+        "suspended" to stringResource(R.string.error_suspended),
+        "session_expired" to stringResource(R.string.error_session_expired),
+        "generic" to stringResource(R.string.error_generic),
+    )
 }
